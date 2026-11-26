@@ -4,28 +4,29 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Contact Us | Pet Pals</title>
-    <meta name="description" content="Contact Pet Pals: send a message, call us, or find the shop on the map.">
-    <!-- Favicon -->
-    <link rel="shortcut icon" href="https://cdn-icons-png.flaticon.com/512/3460/3460335.png">
-    <!-- Display Font: Bamboly Demo (Self-hosted for instant 0ms latency) -->
-    <link rel="preload" href="./fonts/bamboly-demo.woff2" as="font" type="font/woff2" crossorigin>
-    <!-- Primary Body & Subheadings: Inter, Poppins, Fredoka -->
+    <title>Contact | Pet Pals</title>
+    <meta name="description" content="Visit, call or message Pet Pals. Store hours, emergency hotline and directions.">
+    <link rel="icon" type="image/svg+xml" href="./images/logo.svg">
+    <!-- Display font: Titan One (SIL OFL 1.1), self-hosted -->
+    <link rel="preload" href="./fonts/titan-one-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <!-- Headings: Fredoka. Body: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Inter:wght@400;500;600;700;800;900&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
-    <!-- CSS File -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="./index.css">
     <script>document.documentElement.classList.add("js");</script>
 </head>
 
-<body>
+<body class="page-contact">
+    <!-- Shared icon sprite: one stroke weight, palette fills via --ic-fill -->
+    <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false"><symbol id="i-paw" viewBox="0 0 24 24"><g fill="currentColor"><ellipse cx="5.6" cy="10.4" rx="2.3" ry="2.9"/><ellipse cx="9.700" cy="5.900" rx="2.3" ry="2.9"/><ellipse cx="14.300" cy="5.900" rx="2.3" ry="2.9"/><ellipse cx="18.4" cy="10.4" rx="2.3" ry="2.9"/><path d="M12 11.300c-3.300 0-5.700 2.700-5.700 5.200 0 1.900 1.500 3.100 3.200 3.100 1 0 1.600-.500 2.500-.500s1.500.500 2.500.500c1.700 0 3.200-1.200 3.200-3.100 0-2.500-2.400-5.200-5.700-5.200z"/></g></symbol><symbol id="i-heart" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="fill:var(--ic-fill,none)" d="M12 20.300S3.600 15 3.600 9.300c0-2.900 2.200-4.900 4.700-4.900 1.500 0 2.900.800 3.700 2.100.800-1.300 2.200-2.100 3.700-2.100 2.500 0 4.700 2 4.700 4.900C20.400 15 12 20.300 12 20.300z"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="fill:var(--ic-fill,none)" d="M12 2.800l2.800 5.800 6.400.9-4.700 4.500 1.200 6.300-5.700-3.100-5.700 3.100 1.200-6.300-4.700-4.500 6.400-.9z"/></symbol><symbol id="i-sparkle" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.500c.700 5 2.500 6.800 7.500 7.500-5 .700-6.800 2.500-7.500 7.500-.700-5-2.500-6.800-7.500-7.500 5-.700 6.800-2.500 7.500-7.500z"/><circle fill="currentColor" cx="19" cy="18.500" r="1.800"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle style="fill:var(--ic-fill,none)" cx="10.500" cy="10.500" r="6.300"/><path d="M15.300 15.300L20 20"/></g></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M4.500 12h15M13.500 6l6 6-6 6"/></symbol><symbol id="i-arrow-ne" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M9 7h8v8"/></symbol><symbol id="i-arrow-up" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M12 19.500v-15M6 10.500l6-6 6 6"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M5 12.800l4.300 4.200L19 7.500"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path style="fill:var(--ic-fill,none)" d="M12 21s-6.500-6.200-6.500-11.200a6.500 6.500 0 0113 0C18.500 14.800 12 21 12 21z"/><circle cx="12" cy="9.800" r="2.200"/></g></symbol><symbol id="i-phone" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="fill:var(--ic-fill,none)" d="M6.600 3.500h2.800l1.500 4-2 1.600a11 11 0 006 6l1.600-2 4 1.500v2.800a2 2 0 01-2 2.100C10.700 19.500 4.500 13.300 4.500 5.600a2 2 0 012.100-2.100z"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect style="fill:var(--ic-fill,none)" x="3" y="5.500" width="18" height="13" rx="2.600"/><path d="M3.800 7.800l8.200 6 8.200-6"/></g></symbol><symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle style="fill:var(--ic-fill,none)" cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></g></symbol><symbol id="i-bath" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path style="fill:var(--ic-fill,none)" d="M3 12.500h18V14a5.500 5.500 0 01-5.500 5.500h-7A5.500 5.500 0 013 14z"/><path d="M6.500 12.500V7a2.500 2.500 0 015 0"/><circle cx="15.500" cy="7" r="1.300"/><circle cx="19" cy="4.500" r="1"/></g></symbol><symbol id="i-vet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect style="fill:var(--ic-fill,none)" x="3.500" y="3.500" width="17" height="17" rx="5.500"/><path d="M12 8v8M8 12h8"/></g></symbol><symbol id="i-leaf" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path style="fill:var(--ic-fill,none)" d="M5 19c-.500-8.500 4.500-13.500 14.500-14.500C20 13.500 14.500 19.500 5 19z"/><path d="M5 19l8.500-8.500"/></g></symbol><symbol id="i-bowl" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path style="fill:var(--ic-fill,none)" d="M3.500 11.500h17a8.500 8.500 0 01-17 0z"/><path d="M9 8c0-1.500 1-2.500 1-4M14 8c0-1.500 1-2.500 1-4"/></g></symbol><symbol id="i-home" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path style="fill:var(--ic-fill,none)" d="M4 11l8-7 8 7v8a1.500 1.500 0 01-1.500 1.500h-13A1.500 1.500 0 014 19z"/><path d="M12 17.300s-3-1.900-3-3.900a1.700 1.700 0 013-1 1.700 1.700 0 013 1c0 2-3 3.900-3 3.900z"/></g></symbol><symbol id="i-medal" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9.500L6.500 3h11L15 9.500"/><circle style="fill:var(--ic-fill,none)" cx="12" cy="14.500" r="5.500"/><path d="M12 12.300v4.400"/></g></symbol><symbol id="i-tank" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect style="fill:var(--ic-fill,none)" x="3" y="5.500" width="18" height="14" rx="2.600"/><path d="M3.500 10c2-1.500 3.700 1.500 5.700 0s3.700 1.500 5.700 0 3.600 1.500 5.600 0"/><path d="M9 15.500c1.500-1.800 4-1.800 5.500 0-1.500 1.800-4 1.800-5.500 0zM14.500 15.500l2-1.500v3z"/></g></symbol><symbol id="i-scissors" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle style="fill:var(--ic-fill,none)" cx="6.500" cy="6.500" r="3"/><circle style="fill:var(--ic-fill,none)" cx="6.500" cy="17.500" r="3"/><path d="M9 8.500L20 18M9 15.500L20 6"/></g></symbol><symbol id="i-ball" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle style="fill:var(--ic-fill,none)" cx="12" cy="12" r="8.500"/><path d="M4.500 8.500c4 2 5.500 6 4 11M19.500 15.500c-4-2-5.500-6-4-11"/></g></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="fill:var(--ic-fill,none)" d="M19.500 14.500A8 8 0 019.500 4.500a8 8 0 1010 10z"/></symbol><symbol id="i-carrot" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path style="fill:var(--ic-fill,none)" d="M14.500 9.500c2 2 1 5-2.500 8.500S5 21 4 20s-1.500-4.500 2-8 6.500-4.500 8.500-2.500z"/><path d="M15 9l1-5M15 9l5-1M15 9l4-4"/></g></symbol><symbol id="i-treat" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path style="fill:var(--ic-fill,none)" d="M7.500 9.500a2.500 2.500 0 11-2-4 2.500 2.500 0 014-1.500 2.500 2.500 0 01-.500 4l7 7a2.500 2.500 0 114 1.500 2.500 2.500 0 01-4 1.500 2.500 2.500 0 01-1.500-4z" transform="rotate(0 12 12)"/></g></symbol></svg>
+
     <a class="skip-link" href="#main">Skip to content</a>
 
     <header class="site-header">
         <nav class="navbar" aria-label="Primary">
             <a class="navbar-brand" href="./index.html">
-                <img src="https://cdn-icons-png.flaticon.com/512/3028/3028549.png" alt="" width="38" height="38">
+                <img src="./images/logo.svg" alt="" width="40" height="40">
                 <span>Pet Pals</span>
             </a>
             <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-drawer" aria-label="Open menu">
@@ -37,127 +38,147 @@
                 <a class="nav-link" href="./services.html">Services</a>
                 <a class="nav-link" href="./testimonials.html">Testimonials</a>
                 <a class="btn btn--sm nav-cta" href="./contact.html" aria-current="page">Contact</a>
+                <span class="drawer-cat" aria-hidden="true"><svg class="critter critter--cat " viewBox="0 0 120 112" aria-hidden="true" focusable="false"><g class="ear ear-l"><path class="f-butter" d="M27 47 L23 13 Q23 8 28 10 L55 27 Z"/><path class="f-pink ns" d="M31 36 L29.5 18 L45 28 Z"/></g><g class="ear ear-r"><path class="f-butter" d="M93 47 L97 13 Q97 8 92 10 L65 27 Z"/><path class="f-pink ns" d="M89 36 L90.5 18 L75 28 Z"/></g><ellipse class="head f-butter" cx="60" cy="62" rx="38" ry="32"/><path class="stripes" d="M60 32 V41 M51 33.5 V40 M69 33.5 V40"/><ellipse class="muzzle f-white ns" cx="60" cy="77" rx="20" ry="12"/><circle class="blush" cx="29" cy="73" r="5"/><circle class="blush" cx="91" cy="73" r="5"/><g class="eyes"><g class="eye eye-l"><ellipse class="f-ink ns" cx="44" cy="60" rx="5.5" ry="6.5"/><circle class="f-white ns" cx="45.6" cy="57.8" r="1.9"/></g><g class="eye eye-r"><ellipse class="f-ink ns" cx="76" cy="60" rx="5.5" ry="6.5"/><circle class="f-white ns" cx="77.6" cy="57.8" r="1.9"/></g></g><g class="snout"><path class="nose f-coral" d="M56.5 69.5 H63.5 L60 73.5 Z"/><path class="mouth" d="M60 74 V76 M54 77 Q57 81 60 76 Q63 81 66 77"/></g><path class="whiskers" d="M22 68 L8 65 M22 74 L8 76 M98 68 L112 65 M98 74 L112 76"/><g class="paws"><ellipse class="paw paw-l f-butter" cx="38" cy="103" rx="10.5" ry="7.5"/><ellipse class="paw paw-r f-butter" cx="82" cy="103" rx="10.5" ry="7.5"/></g></svg></span>
             </div>
+            <a class="fav-link" href="./pets.html#favourites" aria-label="Favourites: 0 saved">
+                <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-heart"/></svg>
+                <span class="fav-count" aria-hidden="true" hidden>0</span>
+            </a>
         </nav>
+        <div class="scroll-progress" aria-hidden="true">
+            <span class="scroll-progress-track"><span class="scroll-progress-bar"></span></span>
+            <span class="scroll-pup"><svg class="critter critter--pup " viewBox="0 0 120 112" aria-hidden="true" focusable="false"><g class="ear ear-l"><path class="f-choc" d="M33 33 C17 23 3 36 7 58 C9 71 24 73 30 58 Z"/></g><g class="ear ear-r"><path class="f-choc" d="M87 33 C103 23 117 36 113 58 C111 71 96 73 90 58 Z"/></g><ellipse class="head f-terra" cx="60" cy="60" rx="36" ry="33"/><path class="blaze f-white ns" d="M60 28.5 C54.5 36 54.5 47 57 55 H63 C65.5 47 65.5 36 60 28.5Z"/><ellipse class="muzzle f-white" cx="60" cy="75" rx="19" ry="14"/><circle class="blush" cx="30" cy="71" r="5"/><circle class="blush" cx="90" cy="71" r="5"/><g class="eyes"><g class="eye eye-l"><ellipse class="f-ink ns" cx="44" cy="56" rx="5" ry="6"/><circle class="f-white ns" cx="45.6" cy="53.8" r="1.9"/></g><g class="eye eye-r"><ellipse class="f-ink ns" cx="76" cy="56" rx="5" ry="6"/><circle class="f-white ns" cx="77.6" cy="53.8" r="1.9"/></g></g><g class="snout"><ellipse class="nose f-ink ns" cx="60" cy="68" rx="6" ry="4.5"/><path class="tongue f-coral" d="M56 79 Q60 90 64 79 Z"/><path class="mouth" d="M60 72.5 V76 M52 77 Q56 82 60 76 Q64 82 68 77"/></g></svg></span>
+        </div>
     </header>
     <div class="nav-scrim" aria-hidden="true"></div>
 
     <main id="main">
-        <section class="page-hero contact-banner">
+        <section class="page-hero page-hero--contact contact-banner">
             <div class="container">
                 <span class="eyebrow">Interactive contact hub</span>
-                <h1 class="page-title"><span class="kaomoji" aria-hidden="true">☎</span>Contact Us</h1>
+                <h1 class="page-title" data-reveal="pop">Contact Us</h1>
                 <p class="lead">We’re here to help you and your furry friends</p>
             </div>
+            <div class="page-hero-critters" aria-hidden="true"><div class="hero-scene"><svg class="critter critter--scene scene-mail " viewBox="0 0 120 128" aria-hidden="true" focusable="false"><g class="ear ear-l"><path class="f-choc" d="M33 33 C17 23 3 36 7 58 C9 71 24 73 30 58 Z"/></g><g class="ear ear-r"><path class="f-choc" d="M87 33 C103 23 117 36 113 58 C111 71 96 73 90 58 Z"/></g><ellipse class="head f-terra" cx="60" cy="60" rx="36" ry="33"/><path class="blaze f-white ns" d="M60 28.5 C54.5 36 54.5 47 57 55 H63 C65.5 47 65.5 36 60 28.5Z"/><ellipse class="muzzle f-white" cx="60" cy="75" rx="19" ry="14"/><circle class="blush" cx="30" cy="71" r="5"/><circle class="blush" cx="90" cy="71" r="5"/><g class="eyes"><g class="eye eye-l"><ellipse class="f-ink ns" cx="44" cy="56" rx="5" ry="6"/><circle class="f-white ns" cx="45.6" cy="53.8" r="1.9"/></g><g class="eye eye-r"><ellipse class="f-ink ns" cx="76" cy="56" rx="5" ry="6"/><circle class="f-white ns" cx="77.6" cy="53.8" r="1.9"/></g></g><g class="snout"><ellipse class="nose f-ink ns" cx="60" cy="68" rx="6" ry="4.5"/><path class="tongue f-coral" d="M56 79 Q60 90 64 79 Z"/><path class="mouth" d="M60 72.5 V76 M52 77 Q56 82 60 76 Q64 82 68 77"/></g><g class="envelope"><rect class="f-white" x="26" y="80" width="68" height="44" rx="6"/><path d="M27 85 L60 106 L93 85"/><path class="f-coral" d="M60 112.5 c-5 -3.6 -8 -6 -8 -9.2 a4.2 4.2 0 0 1 8 -1.6 a4.2 4.2 0 0 1 8 1.6 c0 3.200 -3 5.600 -8 9.200z"/></g><g class="paws"><ellipse class="paw paw-l f-white" cx="30" cy="84" rx="10" ry="7.5"/><ellipse class="paw paw-r f-white" cx="90" cy="84" rx="10" ry="7.5"/></g></svg></div></div>
         </section>
 
-        <section class="section">
-            <div class="container contact-page">
+        <section class="section contact-section">
+            <div class="container">
+                <div class="contact-page">
 
-                <!-- Left column: hours, hotline, location, map -->
-                <section class="contact-info" aria-labelledby="visit-title">
-                    <div class="info-card tactile" data-reveal>
-                        <h2 id="visit-title">Visit Us</h2>
-                        <div class="info-list">
-                            <p><strong>Address:</strong> 123 Pet Street, Pawsville, India</p>
-                            <p><strong>Phone:</strong> <a href="tel:+919876543210">+91 98765 43210</a></p>
-                            <p><strong>Email:</strong> <a href="mailto:contact@petshop.com">contact@petshop.com</a></p>
+                    <!-- Form card (first on every screen size) -->
+                    <section class="contact-form-section" aria-labelledby="form-title">
+                        <form class="card form-card" id="contact-form" data-recipient="contact@petshop.com" novalidate>
+                            <span class="form-cat" aria-hidden="true"><svg class="critter critter--cat form-cat-svg " viewBox="0 -34 124 146" aria-hidden="true" focusable="false"><g class="held" transform="translate(60 0)"><g class="held-in"><rect class="f-white" x="-24" y="-30" width="48" height="32" rx="5"/><path d="M-23 -26 L0 -11 L23 -26"/><circle class="f-coral" cx="0" cy="-9" r="4.5"/></g></g><path class="tail f-butter" d="M92 96 C112 96 120 80 112 62 C108 56 101 60 104 67 C108 78 102 84 90 84 Z"/><g class="ear ear-l"><path class="f-butter" d="M27 47 L23 13 Q23 8 28 10 L55 27 Z"/><path class="f-pink ns" d="M31 36 L29.5 18 L45 28 Z"/></g><g class="ear ear-r"><path class="f-butter" d="M93 47 L97 13 Q97 8 92 10 L65 27 Z"/><path class="f-pink ns" d="M89 36 L90.5 18 L75 28 Z"/></g><ellipse class="head f-butter" cx="60" cy="62" rx="38" ry="32"/><path class="stripes" d="M60 32 V41 M51 33.5 V40 M69 33.5 V40"/><ellipse class="muzzle f-white ns" cx="60" cy="77" rx="20" ry="12"/><circle class="blush" cx="29" cy="73" r="5"/><circle class="blush" cx="91" cy="73" r="5"/><g class="eyes"><g class="eye eye-l"><ellipse class="f-ink ns" cx="44" cy="60" rx="5.5" ry="6.5"/><circle class="f-white ns" cx="45.6" cy="57.8" r="1.9"/></g><g class="eye eye-r"><ellipse class="f-ink ns" cx="76" cy="60" rx="5.5" ry="6.5"/><circle class="f-white ns" cx="77.6" cy="57.8" r="1.9"/></g></g><g class="snout"><path class="nose f-coral" d="M56.5 69.5 H63.5 L60 73.5 Z"/><path class="mouth" d="M60 74 V76 M54 77 Q57 81 60 76 Q63 81 66 77"/></g><path class="whiskers" d="M22 68 L8 65 M22 74 L8 76 M98 68 L112 65 M98 74 L112 76"/><g class="paws"><ellipse class="paw paw-l f-butter" cx="38" cy="103" rx="10.5" ry="7.5"/><ellipse class="paw paw-r f-butter" cx="82" cy="103" rx="10.5" ry="7.5"/></g></svg></span>
+                            <h2 id="form-title">Send Us a Message</h2>
+                            <p>Fields marked <span aria-hidden="true">*</span><span class="visually-hidden">with an asterisk</span> are required.</p>
+
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="name">Full Name <span class="req" aria-hidden="true">*</span></label>
+                                    <input type="text" id="name" name="name" autocomplete="name" required>
+                                    <span class="field-error" aria-live="polite"></span>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="email">Email Address <span class="req" aria-hidden="true">*</span></label>
+                                    <input type="email" id="email" name="email" autocomplete="email" required>
+                                    <span class="field-error" aria-live="polite"></span>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="phone">Phone Number</label>
+                                    <input type="tel" id="phone" name="phone" autocomplete="tel">
+                                    <span class="field-error" aria-live="polite"></span>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="pet-type">Pet Type</label>
+                                    <input type="text" id="pet-type" name="pet-type" placeholder="Dog, Cat, Bird, etc.">
+                                    <span class="field-error" aria-live="polite"></span>
+                                </div>
+
+                                <div class="form-group form-group--full">
+                                    <label for="inquiry-type">Inquiry Type <span class="req" aria-hidden="true">*</span></label>
+                                    <select id="inquiry-type" name="inquiry-type" required>
+                                        <option value="">Select...</option>
+                                        <option value="adoption">Pet Shopping / Adoption</option>
+                                        <option value="grooming">Grooming &amp; Spa</option>
+                                        <option value="vet">Veterinary Care &amp; Health</option>
+                                        <option value="training">Pet Training</option>
+                                        <option value="general">General Inquiry</option>
+                                    </select>
+                                    <span class="field-error" aria-live="polite"></span>
+                                </div>
+
+                                <div class="form-group form-group--full">
+                                    <label for="message">Your Message <span class="req" aria-hidden="true">*</span></label>
+                                    <textarea id="message" name="message" rows="5" required></textarea>
+                                    <span class="field-error" aria-live="polite"></span>
+                                </div>
+
+                                <div class="form-group--full">
+                                    <input class="btn form-submit" type="submit" value="Send Message">
+                                </div>
+                            </div>
+
+                            <p class="form-status" id="form-status" role="status" aria-live="polite" hidden></p>
+                        </form>
+                    </section>
+
+                    <!-- Side column: visit, hours, hotline -->
+                    <section class="contact-info" aria-labelledby="visit-title">
+                        <div class="info-card tactile" data-reveal style="--i:0">
+                            <h2 id="visit-title">Visit Us</h2>
+                            <div class="info-list">
+                                <p><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg><span><strong>Address:</strong> 123 Pet Street, Pawsville, India</span></p>
+                                <p><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg><span><strong>Phone:</strong> <a href="tel:+919876543210">+91 98765 43210</a></span></p>
+                                <p><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg><span><strong>Email:</strong> <a href="mailto:contact@petshop.com">contact@petshop.com</a></span></p>
+                            </div>
                         </div>
-                    </div>
 
-                    <div class="info-card info-card--hours tactile" data-reveal>
-                        <h3>Store Hours</h3>
-                        <ul class="hours-list">
-                            <li><span>Monday – Friday</span><span>9:00 am – 8:00 pm</span></li>
-                            <li><span>Saturday</span><span>9:00 am – 6:00 pm</span></li>
-                            <li><span>Sunday</span><span>10:00 am – 4:00 pm</span></li>
-                        </ul>
-                    </div>
+                        <div class="info-card info-card--hours tactile" data-reveal style="--i:1">
+                            <h3><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg>Store Hours</h3>
+                            <ul class="hours-list">
+                                <li><span>Monday – Friday</span><span>9:00 am – 8:00 pm</span></li>
+                                <li><span>Saturday</span><span>9:00 am – 6:00 pm</span></li>
+                                <li><span>Sunday</span><span>10:00 am – 4:00 pm</span></li>
+                            </ul>
+                        </div>
 
-                    <div class="info-card info-card--hotline tactile" data-reveal>
-                        <span class="chip">Emergency hotline</span>
-                        <h3>Pet in trouble? Call us straight away.</h3>
-                        <a class="hotline-number" href="tel:+919876543210">+91 98765 43210</a>
-                    </div>
+                        <div class="info-card info-card--hotline tactile" data-reveal style="--i:2">
+                            <span class="chip">Emergency hotline</span>
+                            <h3>Pet in trouble? Call us straight away.</h3>
+                            <a class="hotline-number" href="tel:+919876543210"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg>+91 98765 43210</a>
+                        </div>
+                    </section>
+                </div>
 
-                    <div class="map-container tactile" data-reveal>
+                <!-- Map: full width, with a branded loading state -->
+                <div class="map-container tactile" data-reveal="photo">
+                    <div class="map-frame">
+                        <div class="map-loader" aria-hidden="true" data-loop>
+                            <span class="map-loader-pup"><svg class="critter critter--pup " viewBox="0 0 120 112" aria-hidden="true" focusable="false"><g class="ear ear-l"><path class="f-choc" d="M33 33 C17 23 3 36 7 58 C9 71 24 73 30 58 Z"/></g><g class="ear ear-r"><path class="f-choc" d="M87 33 C103 23 117 36 113 58 C111 71 96 73 90 58 Z"/></g><ellipse class="head f-terra" cx="60" cy="60" rx="36" ry="33"/><path class="blaze f-white ns" d="M60 28.5 C54.5 36 54.5 47 57 55 H63 C65.5 47 65.5 36 60 28.5Z"/><ellipse class="muzzle f-white" cx="60" cy="75" rx="19" ry="14"/><circle class="blush" cx="30" cy="71" r="5"/><circle class="blush" cx="90" cy="71" r="5"/><g class="eyes"><g class="eye eye-l"><ellipse class="f-ink ns" cx="44" cy="56" rx="5" ry="6"/><circle class="f-white ns" cx="45.6" cy="53.8" r="1.9"/></g><g class="eye eye-r"><ellipse class="f-ink ns" cx="76" cy="56" rx="5" ry="6"/><circle class="f-white ns" cx="77.6" cy="53.8" r="1.9"/></g></g><g class="snout"><ellipse class="nose f-ink ns" cx="60" cy="68" rx="6" ry="4.5"/><path class="tongue f-coral" d="M56 79 Q60 90 64 79 Z"/><path class="mouth" d="M60 72.5 V76 M52 77 Q56 82 60 76 Q64 82 68 77"/></g></svg></span>
+                            <span class="map-loader-text">Sniffing out the map…</span>
+                        </div>
                         <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d15723.659862535078!2d76.2505898871582!3d9.857501299999996!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3b086f000707f783%3A0xa0fb91cd039b5c16!2sAnimal%20Rescue%20Kochi%20(ARK)!5e0!3m2!1sen!2sin!4v1755189439625!5m2!1sen!2sin" width="100%" height="450" style="border:0;" allowfullscreen="" loading="lazy" title="Map showing our location" referrerpolicy="no-referrer-when-downgrade"></iframe>
-                        <div class="map-caption">
-                            <span>📍 Drag, zoom and explore</span>
-                            <span>123 Pet Street, Pawsville</span>
-                        </div>
                     </div>
-                </section>
-
-                <!-- Right column: tactile form card -->
-                <section class="contact-form-section" aria-labelledby="form-title">
-                    <form class="card form-card" id="contact-form" data-recipient="contact@petshop.com" novalidate>
-                        <h2 id="form-title">Send Us a Message</h2>
-                        <p>Fields marked <span aria-hidden="true">*</span><span class="visually-hidden">with an asterisk</span> are required.</p>
-
-                        <div class="form-grid">
-                            <div class="form-group">
-                                <label for="name">Full Name <span class="req" aria-hidden="true">*</span></label>
-                                <input type="text" id="name" name="name" autocomplete="name" required>
-                                <span class="field-error" aria-live="polite"></span>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="email">Email Address <span class="req" aria-hidden="true">*</span></label>
-                                <input type="email" id="email" name="email" autocomplete="email" required>
-                                <span class="field-error" aria-live="polite"></span>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="phone">Phone Number</label>
-                                <input type="tel" id="phone" name="phone" autocomplete="tel">
-                                <span class="field-error" aria-live="polite"></span>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="pet-type">Pet Type</label>
-                                <input type="text" id="pet-type" name="pet-type" placeholder="Dog, Cat, Bird, etc.">
-                                <span class="field-error" aria-live="polite"></span>
-                            </div>
-
-                            <div class="form-group form-group--full">
-                                <label for="inquiry-type">Inquiry Type <span class="req" aria-hidden="true">*</span></label>
-                                <select id="inquiry-type" name="inquiry-type" required>
-                                    <option value="">Select...</option>
-                                    <option value="adoption">Pet Shopping / Adoption</option>
-                                    <option value="grooming">Grooming &amp; Spa</option>
-                                    <option value="vet">Veterinary Care &amp; Health</option>
-                                    <option value="training">Pet Training</option>
-                                    <option value="general">General Inquiry</option>
-                                </select>
-                                <span class="field-error" aria-live="polite"></span>
-                            </div>
-
-                            <div class="form-group form-group--full">
-                                <label for="message">Your Message <span class="req" aria-hidden="true">*</span></label>
-                                <textarea id="message" name="message" rows="5" required></textarea>
-                                <span class="field-error" aria-live="polite"></span>
-                            </div>
-
-                            <div class="form-group--full">
-                                <input class="btn form-submit" type="submit" value="Send Message">
-                            </div>
-                        </div>
-
-                        <p class="form-status" id="form-status" role="status" aria-live="polite" hidden></p>
-                    </form>
-                </section>
-
+                    <div class="map-caption">
+                        <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>123 Pet Street, Pawsville · drag, zoom and explore</span>
+                        <a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=9.857501%2C76.250589" target="_blank" rel="noopener">Open in Google Maps <svg class="icon arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-arrow-ne"/></svg><span class="visually-hidden"> (opens in a new tab)</span></a>
+                    </div>
+                </div>
             </div>
         </section>
     </main>
 
     <footer class="site-footer">
+        <span class="footer-bunny" aria-hidden="true"><svg class="critter critter--bunny hop-bunny " viewBox="0 0 70 60" aria-hidden="true" focusable="false"><circle class="tail f-white" cx="11" cy="37" r="5.5"/><g transform="rotate(-14 45 22)"><ellipse class="f-white" cx="45" cy="9" rx="4.2" ry="12"/></g><g transform="rotate(10 53 22)"><ellipse class="f-white" cx="53" cy="9" rx="4.2" ry="12"/><ellipse class="f-pink ns" cx="53" cy="10" rx="1.6" ry="7"/></g><ellipse class="f-white" cx="30" cy="39" rx="20" ry="15"/><circle class="head f-white" cx="50" cy="28" r="12.5"/><circle class="f-ink ns" cx="54.500" cy="26.500" r="2.2"/><circle class="blush" cx="50" cy="33" r="3"/><ellipse class="nose f-coral ns" cx="62" cy="29.5" rx="2" ry="1.6"/><ellipse class="paw f-white" cx="22" cy="53.5" rx="9" ry="3.8"/><ellipse class="paw f-white" cx="44" cy="53.5" rx="6.500" ry="3.5"/></svg></span>
         <div class="container">
             <div class="footer-grid">
                 <div class="footer-col">
                     <a class="footer-brand" href="./index.html">
-                        <img src="https://cdn-icons-png.flaticon.com/512/3028/3028549.png" alt="" width="40" height="40" loading="lazy">
+                        <img src="./images/logo.svg" alt="" width="40" height="40" loading="lazy">
                         <span>Pet Pals</span>
                     </a>
                     <p>Where love meets care for every pet. A trusted place for pet lovers since 2010.</p>
@@ -188,11 +209,16 @@
             </div>
             <div class="footer-bottom">
                 <span>© Pet Pals. Made with love for every paw.</span>
-                <span>Display font made from <a href="http://www.onlinewebfonts.com/fonts" target="_blank" rel="noopener">Web Fonts</a>, licensed by CC BY 4.0</span>
+                <span>Display font: <a href="https://fonts.google.com/specimen/Titan+One" target="_blank" rel="noopener">Titan One</a>, SIL Open Font License 1.1</span>
             </div>
         </div>
     </footer>
 
+    <button class="to-top" type="button" aria-label="Back to top" hidden>
+        <span class="to-top-ball" aria-hidden="true"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-arrow-up"/></svg></span>
+    </button>
+
+    <script src="./motion.js" defer></script>
     <script src="./main.js" defer></script>
 </body>
 

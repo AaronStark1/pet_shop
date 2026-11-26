@@ -6,17 +6,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pet Pals</title>
     <meta name="description" content="Pet Pals — ethically bred companions, spa grooming and vet-approved care under one roof since 2010.">
-    <!-- Favicon -->
-    <link rel="shortcut icon" href="https://cdn-icons-png.flaticon.com/512/3460/3460335.png">
-    <!-- Display Font: Bamboly Demo (Self-hosted for instant 0ms latency) -->
-    <link rel="preload" href="./fonts/bamboly-demo.woff2" as="font" type="font/woff2" crossorigin>
-    <!-- Primary Body & Subheadings: Inter, Poppins, Fredoka -->
+    <link rel="icon" type="image/svg+xml" href="./images/logo.svg">
+    <!-- Display font: Titan One (SIL OFL 1.1), self-hosted -->
+    <link rel="preload" href="./fonts/titan-one-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <!-- Headings: Fredoka. Body: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Inter:wght@400;500;600;700;800;900&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
-    <!-- CSS File -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="./index.css">
-    <link rel="preload" as="image" href="./images/mascot-pup.png">
+    <link rel="preload" as="image" href="./images/mascot-pup-crop.png">
     <script>document.documentElement.classList.add("js");</script>
 
     <!-- Schema.org LocalBusiness & PetStore Structured Data -->
@@ -25,7 +23,7 @@
       "@context": "https://schema.org",
       "@type": "PetStore",
       "name": "Pet Pals",
-      "image": "https://cdn-icons-png.flaticon.com/512/3028/3028549.png",
+      "image": "images/logo.svg",
       "description": "Ethically bred companions, professional grooming, veterinary wellness, and holistic pet care since 2010.",
       "address": {
         "@type": "PostalAddress",
@@ -65,13 +63,16 @@
     </script>
 </head>
 
-<body>
+<body class="page-home">
+    <!-- Shared icon sprite: one stroke weight, palette fills via --ic-fill -->
+    <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false"><symbol id="i-paw" viewBox="0 0 24 24"><g fill="currentColor"><ellipse cx="5.6" cy="10.4" rx="2.3" ry="2.9"/><ellipse cx="9.700" cy="5.900" rx="2.3" ry="2.9"/><ellipse cx="14.300" cy="5.900" rx="2.3" ry="2.9"/><ellipse cx="18.4" cy="10.4" rx="2.3" ry="2.9"/><path d="M12 11.300c-3.300 0-5.700 2.700-5.700 5.200 0 1.900 1.500 3.100 3.200 3.100 1 0 1.600-.500 2.500-.500s1.500.500 2.500.500c1.700 0 3.200-1.200 3.200-3.100 0-2.500-2.400-5.200-5.700-5.200z"/></g></symbol><symbol id="i-heart" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="fill:var(--ic-fill,none)" d="M12 20.300S3.600 15 3.600 9.300c0-2.900 2.200-4.900 4.700-4.900 1.500 0 2.900.800 3.700 2.100.800-1.300 2.200-2.100 3.700-2.100 2.500 0 4.700 2 4.700 4.900C20.400 15 12 20.300 12 20.300z"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="fill:var(--ic-fill,none)" d="M12 2.800l2.800 5.800 6.400.9-4.700 4.500 1.200 6.300-5.700-3.100-5.700 3.100 1.200-6.300-4.700-4.500 6.400-.9z"/></symbol><symbol id="i-sparkle" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.500c.700 5 2.500 6.800 7.500 7.500-5 .700-6.800 2.500-7.500 7.500-.700-5-2.500-6.800-7.500-7.500 5-.700 6.800-2.500 7.500-7.500z"/><circle fill="currentColor" cx="19" cy="18.500" r="1.800"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle style="fill:var(--ic-fill,none)" cx="10.500" cy="10.500" r="6.300"/><path d="M15.300 15.300L20 20"/></g></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M4.500 12h15M13.500 6l6 6-6 6"/></symbol><symbol id="i-arrow-ne" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M9 7h8v8"/></symbol><symbol id="i-arrow-up" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M12 19.500v-15M6 10.500l6-6 6 6"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M5 12.800l4.300 4.200L19 7.500"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path style="fill:var(--ic-fill,none)" d="M12 21s-6.500-6.200-6.500-11.200a6.500 6.500 0 0113 0C18.500 14.800 12 21 12 21z"/><circle cx="12" cy="9.800" r="2.200"/></g></symbol><symbol id="i-phone" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="fill:var(--ic-fill,none)" d="M6.600 3.500h2.800l1.500 4-2 1.600a11 11 0 006 6l1.600-2 4 1.500v2.800a2 2 0 01-2 2.100C10.700 19.500 4.500 13.300 4.500 5.600a2 2 0 012.100-2.100z"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect style="fill:var(--ic-fill,none)" x="3" y="5.500" width="18" height="13" rx="2.600"/><path d="M3.800 7.800l8.200 6 8.200-6"/></g></symbol><symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle style="fill:var(--ic-fill,none)" cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></g></symbol><symbol id="i-bath" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path style="fill:var(--ic-fill,none)" d="M3 12.500h18V14a5.500 5.500 0 01-5.500 5.500h-7A5.500 5.500 0 013 14z"/><path d="M6.500 12.500V7a2.500 2.500 0 015 0"/><circle cx="15.500" cy="7" r="1.300"/><circle cx="19" cy="4.500" r="1"/></g></symbol><symbol id="i-vet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect style="fill:var(--ic-fill,none)" x="3.500" y="3.500" width="17" height="17" rx="5.500"/><path d="M12 8v8M8 12h8"/></g></symbol><symbol id="i-leaf" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path style="fill:var(--ic-fill,none)" d="M5 19c-.500-8.500 4.500-13.500 14.500-14.500C20 13.500 14.500 19.500 5 19z"/><path d="M5 19l8.500-8.500"/></g></symbol><symbol id="i-bowl" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path style="fill:var(--ic-fill,none)" d="M3.500 11.500h17a8.500 8.500 0 01-17 0z"/><path d="M9 8c0-1.500 1-2.500 1-4M14 8c0-1.500 1-2.500 1-4"/></g></symbol><symbol id="i-home" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path style="fill:var(--ic-fill,none)" d="M4 11l8-7 8 7v8a1.500 1.500 0 01-1.500 1.500h-13A1.500 1.500 0 014 19z"/><path d="M12 17.300s-3-1.900-3-3.900a1.700 1.700 0 013-1 1.700 1.700 0 013 1c0 2-3 3.900-3 3.900z"/></g></symbol><symbol id="i-medal" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9.500L6.500 3h11L15 9.500"/><circle style="fill:var(--ic-fill,none)" cx="12" cy="14.500" r="5.500"/><path d="M12 12.300v4.400"/></g></symbol><symbol id="i-tank" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect style="fill:var(--ic-fill,none)" x="3" y="5.500" width="18" height="14" rx="2.600"/><path d="M3.500 10c2-1.500 3.700 1.500 5.700 0s3.700 1.500 5.700 0 3.600 1.500 5.600 0"/><path d="M9 15.500c1.500-1.800 4-1.800 5.500 0-1.500 1.800-4 1.800-5.500 0zM14.500 15.500l2-1.500v3z"/></g></symbol><symbol id="i-scissors" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle style="fill:var(--ic-fill,none)" cx="6.500" cy="6.500" r="3"/><circle style="fill:var(--ic-fill,none)" cx="6.500" cy="17.500" r="3"/><path d="M9 8.500L20 18M9 15.500L20 6"/></g></symbol><symbol id="i-ball" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle style="fill:var(--ic-fill,none)" cx="12" cy="12" r="8.500"/><path d="M4.500 8.500c4 2 5.500 6 4 11M19.500 15.500c-4-2-5.500-6-4-11"/></g></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="fill:var(--ic-fill,none)" d="M19.500 14.500A8 8 0 019.500 4.500a8 8 0 1010 10z"/></symbol><symbol id="i-carrot" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path style="fill:var(--ic-fill,none)" d="M14.500 9.500c2 2 1 5-2.500 8.500S5 21 4 20s-1.500-4.500 2-8 6.500-4.500 8.500-2.500z"/><path d="M15 9l1-5M15 9l5-1M15 9l4-4"/></g></symbol><symbol id="i-treat" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path style="fill:var(--ic-fill,none)" d="M7.500 9.500a2.500 2.500 0 11-2-4 2.500 2.500 0 014-1.500 2.500 2.500 0 01-.500 4l7 7a2.500 2.500 0 114 1.500 2.500 2.500 0 01-4 1.500 2.500 2.500 0 01-1.500-4z" transform="rotate(0 12 12)"/></g></symbol></svg>
+
     <a class="skip-link" href="#main">Skip to content</a>
 
     <header class="site-header">
         <nav class="navbar" aria-label="Primary">
             <a class="navbar-brand" href="./index.html" aria-current="page">
-                <img src="https://cdn-icons-png.flaticon.com/512/3028/3028549.png" alt="" width="38" height="38">
+                <img src="./images/logo.svg" alt="" width="40" height="40">
                 <span>Pet Pals</span>
             </a>
             <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-drawer" aria-label="Open menu">
@@ -83,94 +84,127 @@
                 <a class="nav-link" href="./services.html">Services</a>
                 <a class="nav-link" href="./testimonials.html">Testimonials</a>
                 <a class="btn btn--sm nav-cta" href="./contact.html">Contact</a>
+                <span class="drawer-cat" aria-hidden="true"><svg class="critter critter--cat " viewBox="0 0 120 112" aria-hidden="true" focusable="false"><g class="ear ear-l"><path class="f-butter" d="M27 47 L23 13 Q23 8 28 10 L55 27 Z"/><path class="f-pink ns" d="M31 36 L29.5 18 L45 28 Z"/></g><g class="ear ear-r"><path class="f-butter" d="M93 47 L97 13 Q97 8 92 10 L65 27 Z"/><path class="f-pink ns" d="M89 36 L90.5 18 L75 28 Z"/></g><ellipse class="head f-butter" cx="60" cy="62" rx="38" ry="32"/><path class="stripes" d="M60 32 V41 M51 33.5 V40 M69 33.5 V40"/><ellipse class="muzzle f-white ns" cx="60" cy="77" rx="20" ry="12"/><circle class="blush" cx="29" cy="73" r="5"/><circle class="blush" cx="91" cy="73" r="5"/><g class="eyes"><g class="eye eye-l"><ellipse class="f-ink ns" cx="44" cy="60" rx="5.5" ry="6.5"/><circle class="f-white ns" cx="45.6" cy="57.8" r="1.9"/></g><g class="eye eye-r"><ellipse class="f-ink ns" cx="76" cy="60" rx="5.5" ry="6.5"/><circle class="f-white ns" cx="77.6" cy="57.8" r="1.9"/></g></g><g class="snout"><path class="nose f-coral" d="M56.5 69.5 H63.5 L60 73.5 Z"/><path class="mouth" d="M60 74 V76 M54 77 Q57 81 60 76 Q63 81 66 77"/></g><path class="whiskers" d="M22 68 L8 65 M22 74 L8 76 M98 68 L112 65 M98 74 L112 76"/><g class="paws"><ellipse class="paw paw-l f-butter" cx="38" cy="103" rx="10.5" ry="7.5"/><ellipse class="paw paw-r f-butter" cx="82" cy="103" rx="10.5" ry="7.5"/></g></svg></span>
             </div>
+            <a class="fav-link" href="./pets.html#favourites" aria-label="Favourites: 0 saved">
+                <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-heart"/></svg>
+                <span class="fav-count" aria-hidden="true" hidden>0</span>
+            </a>
         </nav>
+        <div class="scroll-progress" aria-hidden="true">
+            <span class="scroll-progress-track"><span class="scroll-progress-bar"></span></span>
+            <span class="scroll-pup"><svg class="critter critter--pup " viewBox="0 0 120 112" aria-hidden="true" focusable="false"><g class="ear ear-l"><path class="f-choc" d="M33 33 C17 23 3 36 7 58 C9 71 24 73 30 58 Z"/></g><g class="ear ear-r"><path class="f-choc" d="M87 33 C103 23 117 36 113 58 C111 71 96 73 90 58 Z"/></g><ellipse class="head f-terra" cx="60" cy="60" rx="36" ry="33"/><path class="blaze f-white ns" d="M60 28.5 C54.5 36 54.5 47 57 55 H63 C65.5 47 65.5 36 60 28.5Z"/><ellipse class="muzzle f-white" cx="60" cy="75" rx="19" ry="14"/><circle class="blush" cx="30" cy="71" r="5"/><circle class="blush" cx="90" cy="71" r="5"/><g class="eyes"><g class="eye eye-l"><ellipse class="f-ink ns" cx="44" cy="56" rx="5" ry="6"/><circle class="f-white ns" cx="45.6" cy="53.8" r="1.9"/></g><g class="eye eye-r"><ellipse class="f-ink ns" cx="76" cy="56" rx="5" ry="6"/><circle class="f-white ns" cx="77.6" cy="53.8" r="1.9"/></g></g><g class="snout"><ellipse class="nose f-ink ns" cx="60" cy="68" rx="6" ry="4.5"/><path class="tongue f-coral" d="M56 79 Q60 90 64 79 Z"/><path class="mouth" d="M60 72.5 V76 M52 77 Q56 82 60 76 Q64 82 68 77"/></g></svg></span>
+        </div>
     </header>
     <div class="nav-scrim" aria-hidden="true"></div>
 
     <main id="main">
-        <!-- ============ HERO: 120vh section, sticky 100vh motion stage ============ -->
+        <!-- ============ HERO: one 100svh stage, no scroll hijacking ============ -->
         <section class="hero" id="banner" aria-label="Welcome to Pet Pals">
-            <div class="hero-stage">
+            <div class="hero-grid container">
 
-                <!-- Stacked "PET PALS" drop typography (4 layers) -->
+                <!-- Stacked "PET PALS" wordmark (3 drop layers + front) -->
                 <h1 class="hero-title">
-                    <span class="hero-title-layer hero-title-layer--0" aria-hidden="true"><span class="w">Pet</span> <span class="w">Pals</span></span>
-                    <span class="hero-title-layer hero-title-layer--1" aria-hidden="true"><span class="w">Pet</span> <span class="w">Pals</span></span>
-                    <span class="hero-title-layer hero-title-layer--2" aria-hidden="true"><span class="w">Pet</span> <span class="w">Pals</span></span>
-                    <span class="hero-title-layer hero-title-layer--front"><span class="w">Pet</span> <span class="w">Pals</span></span>
+                    <span class="hero-title-layer hero-title-layer--0" aria-hidden="true"><span class="w" style="--i:0">Pet</span> <span class="w" style="--i:1">Pals</span></span>
+                    <span class="hero-title-layer hero-title-layer--1" aria-hidden="true"><span class="w" style="--i:0">Pet</span> <span class="w" style="--i:1">Pals</span></span>
+                    <span class="hero-title-layer hero-title-layer--2" aria-hidden="true"><span class="w" style="--i:0">Pet</span> <span class="w" style="--i:1">Pals</span></span>
+                    <span class="hero-title-layer hero-title-layer--front"><span class="w" style="--i:0">Pet</span> <span class="w" style="--i:1">Pals</span></span>
                 </h1>
 
-                <!-- Kinetic side words (slide inward on scroll) -->
-                <div class="hero-words hero-words--left" aria-hidden="true">
-                    <span class="hero-word">CUDDLE</span>
-                    <span class="hero-word">NURTURE</span>
-                    <span class="hero-word">PLAYFUL</span>
-                    <span class="hero-word">WHISKERS</span>
-                </div>
-                <div class="hero-words hero-words--right" aria-hidden="true">
-                    <span class="hero-word">LOYALTY</span>
-                    <span class="hero-word">BOUNCY</span>
-                    <span class="hero-word">PURRFECT</span>
-                    <span class="hero-word">UNLEASH</span>
+                <div class="hero-cta">
+                    <p class="hero-tagline">Best friends for every family</p>
+                    <a class="btn btn--coral" href="./pets.html">Meet the pets <svg class="icon arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a>
                 </div>
 
-                <!-- Bottom-anchored mascot. Swap the src here to change the mascot. -->
-                <img src="./images/mascot-pup.png"
-                     alt="Pet Pals mascot: a smiling pup looking up"
-                     class="hero-mascot-img"
-                     width="998" height="1788"
-                     style="height: 112%; max-height: 112%; min-height: 75%;" />
-
-                <div class="hero-note hero-note--left">
-                    <span class="hero-badge">🐾 Trusted since 2010</span>
+                <!-- Left floating card: a real companion from the catalog -->
+                <div class="hero-float hero-float--left" data-loop>
+                    <a class="hero-card tilt" href="./pets.html#dogs">
+                        <img class="hero-card-media" src="./images/pets/golden-retriever.jpg" alt="" width="800" height="680" decoding="async">
+                        <span class="hero-card-body">
+                            <span class="hero-card-eyebrow">Featured pal</span>
+                            <span class="hero-card-title">Golden Retriever</span>
+                            <span class="hero-card-meta"><span class="price-pill">₹25,000</span></span>
+                        </span>
+                        <span class="round-arrow" aria-hidden="true"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></span>
+                    </a>
                 </div>
-                <div class="hero-note hero-note--right">
-                    <a class="btn btn--coral" href="./pets.html">Meet the pets <span class="arrow" aria-hidden="true">→</span></a>
+
+                <!-- Right floating card: spa day -->
+                <div class="hero-float hero-float--right" data-loop>
+                    <a class="hero-card hero-card--spa tilt" href="./services.html">
+                        <span class="hero-card-media hero-card-art" aria-hidden="true"><svg class="critter critter--scene scene-bath " viewBox="0 0 160 132" aria-hidden="true" focusable="false"><g class="bubbles"><circle class="bubble f-sky" cx="20" cy="42" r="6.5"/><circle class="bubble f-white" cx="141" cy="30" r="5.5"/><circle class="bubble f-sky" cx="133" cy="54" r="3.8"/><circle class="bubble f-white" cx="29" cy="17" r="4.2"/><circle class="bubble f-sky" cx="118" cy="10" r="3"/></g><g transform="translate(32 4) scale(.8)"><g class="ear ear-l"><path class="f-choc" d="M33 33 C17 23 3 36 7 58 C9 71 24 73 30 58 Z"/></g><g class="ear ear-r"><path class="f-choc" d="M87 33 C103 23 117 36 113 58 C111 71 96 73 90 58 Z"/></g><ellipse class="head f-terra" cx="60" cy="60" rx="36" ry="33"/><path class="blaze f-white ns" d="M60 28.5 C54.5 36 54.5 47 57 55 H63 C65.5 47 65.5 36 60 28.5Z"/><ellipse class="muzzle f-white" cx="60" cy="75" rx="19" ry="14"/><circle class="blush" cx="30" cy="71" r="5"/><circle class="blush" cx="90" cy="71" r="5"/><g class="eyes"><g class="eye eye-l"><ellipse class="f-ink ns" cx="44" cy="56" rx="5" ry="6"/><circle class="f-white ns" cx="45.6" cy="53.8" r="1.9"/></g><g class="eye eye-r"><ellipse class="f-ink ns" cx="76" cy="56" rx="5" ry="6"/><circle class="f-white ns" cx="77.6" cy="53.8" r="1.9"/></g></g><g class="snout"><ellipse class="nose f-ink ns" cx="60" cy="68" rx="6" ry="4.5"/><path class="tongue f-coral" d="M56 79 Q60 90 64 79 Z"/><path class="mouth" d="M60 72.5 V76 M52 77 Q56 82 60 76 Q64 82 68 77"/></g></g><circle class="f-gold" cx="46" cy="124" r="5.5"/><circle class="f-gold" cx="114" cy="124" r="5.5"/><path class="f-white" d="M15 80 H145 V94 C145 112 132 121 116 121 H44 C28 121 15 112 15 94 Z"/><path class="ns f-sky" d="M24 96 h28 a4 4 0 0 1 0 8 h-28 a4 4 0 0 1 0 -8z" opacity=".55"/><g class="foam"><circle class="f-white" cx="30" cy="73" r="10"/><circle class="f-white" cx="48" cy="69" r="12"/><circle class="f-white" cx="112" cy="69" r="11"/><circle class="f-white" cx="130" cy="73" r="9.5"/></g><rect class="f-sky" x="8" y="74" width="144" height="13" rx="6.5"/></svg></span>
+                        <span class="hero-card-body">
+                            <span class="hero-card-eyebrow">Spa day</span>
+                            <span class="hero-card-title">Pet Grooming</span>
+                            <span class="hero-card-meta">Bathing, trimming &amp; nail care</span>
+                        </span>
+                        <span class="round-arrow" aria-hidden="true"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></span>
+                    </a>
                 </div>
 
-                <!-- Infinite marquee: 4 seamless clones, 20s linear, translate to -50% -->
-                <div class="marquee">
-                    <div class="marquee-track">
-                        <span class="marquee-item">ETHICAL BREEDING <span class="dot">·</span> SPA GROOMING <span class="dot">·</span> VET APPROVED <span class="dot">·</span> PURE JOY <span class="dot">·</span> HEALTHY PAWS <span class="dot">·</span> ADOPT LOVE <span class="dot">·</span> FOREVER HOMES <span class="dot">·</span> </span>
-                        <span class="marquee-item" aria-hidden="true">ETHICAL BREEDING <span class="dot">·</span> SPA GROOMING <span class="dot">·</span> VET APPROVED <span class="dot">·</span> PURE JOY <span class="dot">·</span> HEALTHY PAWS <span class="dot">·</span> ADOPT LOVE <span class="dot">·</span> FOREVER HOMES <span class="dot">·</span> </span>
-                        <span class="marquee-item" aria-hidden="true">ETHICAL BREEDING <span class="dot">·</span> SPA GROOMING <span class="dot">·</span> VET APPROVED <span class="dot">·</span> PURE JOY <span class="dot">·</span> HEALTHY PAWS <span class="dot">·</span> ADOPT LOVE <span class="dot">·</span> FOREVER HOMES <span class="dot">·</span> </span>
-                        <span class="marquee-item" aria-hidden="true">ETHICAL BREEDING <span class="dot">·</span> SPA GROOMING <span class="dot">·</span> VET APPROVED <span class="dot">·</span> PURE JOY <span class="dot">·</span> HEALTHY PAWS <span class="dot">·</span> ADOPT LOVE <span class="dot">·</span> FOREVER HOMES <span class="dot">·</span> </span>
-                    </div>
+                <!-- Bottom row: three panels flush with the hero's bottom edge -->
+                <div class="hero-panel hero-panel--cat">
+                    <img src="./images/cat-card.jpg" alt="Illustration of an orange and white cat" width="900" height="900" decoding="async">
+                </div>
+                <div class="hero-stat hero-stat--left">
+                    <span class="avatar-stack" aria-hidden="true"><img src="./images/pets/beagle.jpg" alt="" width="40" height="40" loading="lazy" decoding="async"><img src="./images/pets/persian.jpg" alt="" width="40" height="40" loading="lazy" decoding="async"><img src="./images/pets/holland-lop.jpg" alt="" width="40" height="40" loading="lazy" decoding="async"><img src="./images/pets/betta.jpg" alt="" width="40" height="40" loading="lazy" decoding="async"></span>
+                    <span class="hero-stat-text"><strong>16 companions</strong><small>across 4 families</small></span>
+                </div>
+
+                <div class="hero-panel hero-panel--pup">
+                    <span class="hero-arch" aria-hidden="true"></span>
+                    <button class="hero-mascot" type="button" aria-label="Say hello to the Pet Pals pup" data-loop>
+                        <span class="hero-mascot-tilt">
+                            <img src="./images/mascot-pup-crop.png" alt="" width="720" height="785">
+                        </span>
+                    </button>
+                </div>
+
+                <div class="hero-panel hero-panel--bunny">
+                    <img src="./images/bunny-card.jpg" alt="Illustration of a white bunny holding a carrot" width="900" height="900" decoding="async">
+                </div>
+                <div class="hero-stat hero-stat--right">
+                    <span class="hero-stat-icon" aria-hidden="true"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-star"/></svg></span>
+                    <span class="hero-stat-text"><strong>Family-run</strong><small>since 2010</small></span>
                 </div>
             </div>
         </section>
 
+        <!-- Marquee band: 4 seamless clones, pauses on hover/focus -->
+        <div class="marquee" data-loop>
+            <div class="marquee-track"><span class="marquee-item"><span class="marquee-word">ETHICAL BREEDING</span><svg class="icon marquee-paw" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-paw"/></svg><span class="marquee-word">SPA GROOMING</span><svg class="icon marquee-paw" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-paw"/></svg><span class="marquee-word">VET APPROVED</span><svg class="icon marquee-paw" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-paw"/></svg><span class="marquee-word">PURE JOY</span><svg class="icon marquee-paw" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-paw"/></svg><span class="marquee-word">HEALTHY PAWS</span><svg class="icon marquee-paw" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-paw"/></svg><span class="marquee-word">ADOPT LOVE</span><svg class="icon marquee-paw" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-paw"/></svg><span class="marquee-word">FOREVER HOMES</span><svg class="icon marquee-paw" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-paw"/></svg></span><span class="marquee-item" aria-hidden="true"><span class="marquee-word">ETHICAL BREEDING</span><svg class="icon marquee-paw" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-paw"/></svg><span class="marquee-word">SPA GROOMING</span><svg class="icon marquee-paw" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-paw"/></svg><span class="marquee-word">VET APPROVED</span><svg class="icon marquee-paw" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-paw"/></svg><span class="marquee-word">PURE JOY</span><svg class="icon marquee-paw" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-paw"/></svg><span class="marquee-word">HEALTHY PAWS</span><svg class="icon marquee-paw" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-paw"/></svg><span class="marquee-word">ADOPT LOVE</span><svg class="icon marquee-paw" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-paw"/></svg><span class="marquee-word">FOREVER HOMES</span><svg class="icon marquee-paw" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-paw"/></svg></span><span class="marquee-item" aria-hidden="true"><span class="marquee-word">ETHICAL BREEDING</span><svg class="icon marquee-paw" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-paw"/></svg><span class="marquee-word">SPA GROOMING</span><svg class="icon marquee-paw" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-paw"/></svg><span class="marquee-word">VET APPROVED</span><svg class="icon marquee-paw" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-paw"/></svg><span class="marquee-word">PURE JOY</span><svg class="icon marquee-paw" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-paw"/></svg><span class="marquee-word">HEALTHY PAWS</span><svg class="icon marquee-paw" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-paw"/></svg><span class="marquee-word">ADOPT LOVE</span><svg class="icon marquee-paw" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-paw"/></svg><span class="marquee-word">FOREVER HOMES</span><svg class="icon marquee-paw" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-paw"/></svg></span><span class="marquee-item" aria-hidden="true"><span class="marquee-word">ETHICAL BREEDING</span><svg class="icon marquee-paw" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-paw"/></svg><span class="marquee-word">SPA GROOMING</span><svg class="icon marquee-paw" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-paw"/></svg><span class="marquee-word">VET APPROVED</span><svg class="icon marquee-paw" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-paw"/></svg><span class="marquee-word">PURE JOY</span><svg class="icon marquee-paw" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-paw"/></svg><span class="marquee-word">HEALTHY PAWS</span><svg class="icon marquee-paw" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-paw"/></svg><span class="marquee-word">ADOPT LOVE</span><svg class="icon marquee-paw" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-paw"/></svg><span class="marquee-word">FOREVER HOMES</span><svg class="icon marquee-paw" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-paw"/></svg></span></div>
+        </div>
+
         <!-- ============ INTRO ============ -->
         <section class="section" aria-labelledby="intro-title">
             <div class="container intro-grid">
-                <div class="intro-copy" data-reveal>
-                    <span class="eyebrow">Where love meets care</span>
-                    <h2 class="section-title" id="intro-title">A happy home for every <em>paw, fin and whisker</em>.</h2>
-                    <p class="lead">What started as a small family-run shop in 2010 is now a vibrant community hub for pet owners. Ethically bred pets, expert advice, and the warmest welcome for both pets and their humans.</p>
-                    <div class="btn-row">
-                        <a class="btn" href="./pets.html">Browse our pets <span class="arrow" aria-hidden="true">→</span></a>
+                <div class="intro-copy">
+                    <span class="eyebrow" data-reveal>Where love meets care</span>
+                    <h2 class="section-title" id="intro-title" data-reveal="pop">A happy home for every <em>paw, fin and whisker</em>.</h2>
+                    <p class="lead" data-reveal>What started as a small family-run shop in 2010 is now a vibrant community hub for pet owners. Ethically bred pets, expert advice, and the warmest welcome for both pets and their humans.</p>
+                    <div class="btn-row" data-reveal>
+                        <a class="btn" href="./pets.html">Browse our pets <svg class="icon arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a>
                         <a class="btn btn--white" href="./services.html">See our services</a>
                     </div>
                 </div>
 
                 <ul class="promise-list">
-                    <li class="promise tactile" data-reveal style="--reveal-delay: 0ms;">
-                        <span class="promise-icon" aria-hidden="true">🐶</span>
+                    <li class="promise tactile" data-reveal style="--i:0">
+                        <span class="promise-icon" aria-hidden="true"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-paw"/></svg></span>
                         <div>
                             <h3>Ethically bred</h3>
                             <p>Unique companions raised with care, never rushed.</p>
                         </div>
                     </li>
-                    <li class="promise tactile" data-reveal style="--reveal-delay: 90ms;">
-                        <span class="promise-icon" aria-hidden="true">🛁</span>
+                    <li class="promise tactile" data-reveal style="--i:1">
+                        <span class="promise-icon" aria-hidden="true"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-bath"/></svg></span>
                         <div>
                             <h3>Spa grooming</h3>
                             <p>Bathing, trimming and nail care in our in-house salon.</p>
                         </div>
                     </li>
-                    <li class="promise tactile" data-reveal style="--reveal-delay: 180ms;">
-                        <span class="promise-icon" aria-hidden="true">🩺</span>
+                    <li class="promise tactile" data-reveal style="--i:2">
+                        <span class="promise-icon" aria-hidden="true"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-vet"/></svg></span>
                         <div>
                             <h3>Vet approved</h3>
                             <p>On-site consultations, vaccinations and health checkups.</p>
@@ -182,62 +216,67 @@
 
         <!-- ============ FEATURED COMPANIONS ============ -->
         <section class="section featured" id="featured" aria-labelledby="featured-title">
+            <span class="peek peek--divider peek--pup" aria-hidden="true" data-peek-inview><svg class="critter critter--pup " viewBox="0 0 120 112" aria-hidden="true" focusable="false"><g class="ear ear-l"><path class="f-choc" d="M33 33 C17 23 3 36 7 58 C9 71 24 73 30 58 Z"/></g><g class="ear ear-r"><path class="f-choc" d="M87 33 C103 23 117 36 113 58 C111 71 96 73 90 58 Z"/></g><ellipse class="head f-terra" cx="60" cy="60" rx="36" ry="33"/><path class="blaze f-white ns" d="M60 28.5 C54.5 36 54.5 47 57 55 H63 C65.5 47 65.5 36 60 28.5Z"/><ellipse class="muzzle f-white" cx="60" cy="75" rx="19" ry="14"/><circle class="blush" cx="30" cy="71" r="5"/><circle class="blush" cx="90" cy="71" r="5"/><g class="eyes"><g class="eye eye-l"><ellipse class="f-ink ns" cx="44" cy="56" rx="5" ry="6"/><circle class="f-white ns" cx="45.6" cy="53.8" r="1.9"/></g><g class="eye eye-r"><ellipse class="f-ink ns" cx="76" cy="56" rx="5" ry="6"/><circle class="f-white ns" cx="77.6" cy="53.8" r="1.9"/></g></g><g class="snout"><ellipse class="nose f-ink ns" cx="60" cy="68" rx="6" ry="4.5"/><path class="tongue f-coral" d="M56 79 Q60 90 64 79 Z"/><path class="mouth" d="M60 72.5 V76 M52 77 Q56 82 60 76 Q64 82 68 77"/></g><g class="paws"><ellipse class="paw paw-l f-white" cx="36" cy="103" rx="11" ry="7.5"/><ellipse class="paw paw-r f-white" cx="84" cy="103" rx="11" ry="7.5"/></g></svg></span>
             <div class="container">
-                <div class="section-head section-head--split" data-reveal>
+                <div class="section-head section-head--split">
                     <div>
-                        <span class="eyebrow">Featured</span>
-                        <h2 class="section-title" id="featured-title">Featured companions</h2>
+                        <span class="eyebrow" data-reveal>Featured</span>
+                        <h2 class="section-title" id="featured-title" data-reveal="pop">Featured companions</h2>
                     </div>
-                    <a class="btn btn--blue" href="./pets.html">View all pets <span class="arrow" aria-hidden="true">→</span></a>
+                    <a class="btn btn--blue" href="./pets.html" data-reveal>View all pets <svg class="icon arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a>
                 </div>
 
                 <div class="featured-grid">
-                    <a class="featured-card tactile tactile--lift" href="./pets.html#cats" data-reveal style="--reveal-delay: 0ms;">
+                    <a class="featured-card tactile tilt" href="./pets.html#cats" data-reveal data-peek-host style="--i:0">
+                        <span class="peek peek--cat" aria-hidden="true"><svg class="critter critter--cat " viewBox="0 0 120 112" aria-hidden="true" focusable="false"><g class="ear ear-l"><path class="f-butter" d="M27 47 L23 13 Q23 8 28 10 L55 27 Z"/><path class="f-pink ns" d="M31 36 L29.5 18 L45 28 Z"/></g><g class="ear ear-r"><path class="f-butter" d="M93 47 L97 13 Q97 8 92 10 L65 27 Z"/><path class="f-pink ns" d="M89 36 L90.5 18 L75 28 Z"/></g><ellipse class="head f-butter" cx="60" cy="62" rx="38" ry="32"/><path class="stripes" d="M60 32 V41 M51 33.5 V40 M69 33.5 V40"/><ellipse class="muzzle f-white ns" cx="60" cy="77" rx="20" ry="12"/><circle class="blush" cx="29" cy="73" r="5"/><circle class="blush" cx="91" cy="73" r="5"/><g class="eyes"><g class="eye eye-l"><ellipse class="f-ink ns" cx="44" cy="60" rx="5.5" ry="6.5"/><circle class="f-white ns" cx="45.6" cy="57.8" r="1.9"/></g><g class="eye eye-r"><ellipse class="f-ink ns" cx="76" cy="60" rx="5.5" ry="6.5"/><circle class="f-white ns" cx="77.6" cy="57.8" r="1.9"/></g></g><g class="snout"><path class="nose f-coral" d="M56.5 69.5 H63.5 L60 73.5 Z"/><path class="mouth" d="M60 74 V76 M54 77 Q57 81 60 76 Q63 81 66 77"/></g><path class="whiskers" d="M22 68 L8 65 M22 74 L8 76 M98 68 L112 65 M98 74 L112 76"/><g class="paws"><ellipse class="paw paw-l f-butter" cx="38" cy="103" rx="10.5" ry="7.5"/><ellipse class="paw paw-r f-butter" cx="82" cy="103" rx="10.5" ry="7.5"/></g></svg></span>
                         <div class="featured-media">
                             <img src="./images/cat-card.jpg" alt="Illustration of an orange and white cat" width="900" height="900" loading="lazy" decoding="async">
                         </div>
                         <div class="featured-body">
-                            <div>
+                            <h3>Cat</h3>
+                            <div class="featured-price">
                                 <span class="from">Price</span>
-                                <h3>Cat</h3>
+                                <span class="price-pill">₹10,000</span>
                             </div>
-                            <span class="price-pill">₹10,000</span>
                         </div>
                     </a>
-                    <a class="featured-card tactile tactile--lift" href="./pets.html#dogs" data-reveal style="--reveal-delay: 80ms;">
+                    <a class="featured-card tactile tilt" href="./pets.html#dogs" data-reveal data-peek-host style="--i:1">
+                        <span class="peek peek--cat" aria-hidden="true"><svg class="critter critter--cat " viewBox="0 0 120 112" aria-hidden="true" focusable="false"><g class="ear ear-l"><path class="f-butter" d="M27 47 L23 13 Q23 8 28 10 L55 27 Z"/><path class="f-pink ns" d="M31 36 L29.5 18 L45 28 Z"/></g><g class="ear ear-r"><path class="f-butter" d="M93 47 L97 13 Q97 8 92 10 L65 27 Z"/><path class="f-pink ns" d="M89 36 L90.5 18 L75 28 Z"/></g><ellipse class="head f-butter" cx="60" cy="62" rx="38" ry="32"/><path class="stripes" d="M60 32 V41 M51 33.5 V40 M69 33.5 V40"/><ellipse class="muzzle f-white ns" cx="60" cy="77" rx="20" ry="12"/><circle class="blush" cx="29" cy="73" r="5"/><circle class="blush" cx="91" cy="73" r="5"/><g class="eyes"><g class="eye eye-l"><ellipse class="f-ink ns" cx="44" cy="60" rx="5.5" ry="6.5"/><circle class="f-white ns" cx="45.6" cy="57.8" r="1.9"/></g><g class="eye eye-r"><ellipse class="f-ink ns" cx="76" cy="60" rx="5.5" ry="6.5"/><circle class="f-white ns" cx="77.6" cy="57.8" r="1.9"/></g></g><g class="snout"><path class="nose f-coral" d="M56.5 69.5 H63.5 L60 73.5 Z"/><path class="mouth" d="M60 74 V76 M54 77 Q57 81 60 76 Q63 81 66 77"/></g><path class="whiskers" d="M22 68 L8 65 M22 74 L8 76 M98 68 L112 65 M98 74 L112 76"/><g class="paws"><ellipse class="paw paw-l f-butter" cx="38" cy="103" rx="10.5" ry="7.5"/><ellipse class="paw paw-r f-butter" cx="82" cy="103" rx="10.5" ry="7.5"/></g></svg></span>
                         <div class="featured-media">
                             <img src="./images/dog-card.jpg" alt="Illustration of an Australian Shepherd dog" width="900" height="900" loading="lazy" decoding="async">
                         </div>
                         <div class="featured-body">
-                            <div>
+                            <h3>Dog</h3>
+                            <div class="featured-price">
                                 <span class="from">Price</span>
-                                <h3>Dog</h3>
+                                <span class="price-pill">₹12,000</span>
                             </div>
-                            <span class="price-pill">₹12,000</span>
                         </div>
                     </a>
-                    <a class="featured-card tactile tactile--lift" href="./pets.html#aquatic" data-reveal style="--reveal-delay: 160ms;">
+                    <a class="featured-card tactile tilt" href="./pets.html#aquatic" data-reveal data-peek-host style="--i:2">
+                        <span class="peek peek--cat" aria-hidden="true"><svg class="critter critter--cat " viewBox="0 0 120 112" aria-hidden="true" focusable="false"><g class="ear ear-l"><path class="f-butter" d="M27 47 L23 13 Q23 8 28 10 L55 27 Z"/><path class="f-pink ns" d="M31 36 L29.5 18 L45 28 Z"/></g><g class="ear ear-r"><path class="f-butter" d="M93 47 L97 13 Q97 8 92 10 L65 27 Z"/><path class="f-pink ns" d="M89 36 L90.5 18 L75 28 Z"/></g><ellipse class="head f-butter" cx="60" cy="62" rx="38" ry="32"/><path class="stripes" d="M60 32 V41 M51 33.5 V40 M69 33.5 V40"/><ellipse class="muzzle f-white ns" cx="60" cy="77" rx="20" ry="12"/><circle class="blush" cx="29" cy="73" r="5"/><circle class="blush" cx="91" cy="73" r="5"/><g class="eyes"><g class="eye eye-l"><ellipse class="f-ink ns" cx="44" cy="60" rx="5.5" ry="6.5"/><circle class="f-white ns" cx="45.6" cy="57.8" r="1.9"/></g><g class="eye eye-r"><ellipse class="f-ink ns" cx="76" cy="60" rx="5.5" ry="6.5"/><circle class="f-white ns" cx="77.6" cy="57.8" r="1.9"/></g></g><g class="snout"><path class="nose f-coral" d="M56.5 69.5 H63.5 L60 73.5 Z"/><path class="mouth" d="M60 74 V76 M54 77 Q57 81 60 76 Q63 81 66 77"/></g><path class="whiskers" d="M22 68 L8 65 M22 74 L8 76 M98 68 L112 65 M98 74 L112 76"/><g class="paws"><ellipse class="paw paw-l f-butter" cx="38" cy="103" rx="10.5" ry="7.5"/><ellipse class="paw paw-r f-butter" cx="82" cy="103" rx="10.5" ry="7.5"/></g></svg></span>
                         <div class="featured-media">
                             <img src="./images/fish-card.jpg" alt="Illustration of a fish" width="900" height="900" loading="lazy" decoding="async">
                         </div>
                         <div class="featured-body">
-                            <div>
+                            <h3>Fish</h3>
+                            <div class="featured-price">
                                 <span class="from">Price</span>
-                                <h3>Fish</h3>
+                                <span class="price-pill">₹3,000</span>
                             </div>
-                            <span class="price-pill">₹3,000</span>
                         </div>
                     </a>
-                    <a class="featured-card tactile tactile--lift" href="./pets.html#bunnies" data-reveal style="--reveal-delay: 240ms;">
+                    <a class="featured-card tactile tilt" href="./pets.html#bunnies" data-reveal data-peek-host style="--i:3">
+                        <span class="peek peek--cat" aria-hidden="true"><svg class="critter critter--cat " viewBox="0 0 120 112" aria-hidden="true" focusable="false"><g class="ear ear-l"><path class="f-butter" d="M27 47 L23 13 Q23 8 28 10 L55 27 Z"/><path class="f-pink ns" d="M31 36 L29.5 18 L45 28 Z"/></g><g class="ear ear-r"><path class="f-butter" d="M93 47 L97 13 Q97 8 92 10 L65 27 Z"/><path class="f-pink ns" d="M89 36 L90.5 18 L75 28 Z"/></g><ellipse class="head f-butter" cx="60" cy="62" rx="38" ry="32"/><path class="stripes" d="M60 32 V41 M51 33.5 V40 M69 33.5 V40"/><ellipse class="muzzle f-white ns" cx="60" cy="77" rx="20" ry="12"/><circle class="blush" cx="29" cy="73" r="5"/><circle class="blush" cx="91" cy="73" r="5"/><g class="eyes"><g class="eye eye-l"><ellipse class="f-ink ns" cx="44" cy="60" rx="5.5" ry="6.5"/><circle class="f-white ns" cx="45.6" cy="57.8" r="1.9"/></g><g class="eye eye-r"><ellipse class="f-ink ns" cx="76" cy="60" rx="5.5" ry="6.5"/><circle class="f-white ns" cx="77.6" cy="57.8" r="1.9"/></g></g><g class="snout"><path class="nose f-coral" d="M56.5 69.5 H63.5 L60 73.5 Z"/><path class="mouth" d="M60 74 V76 M54 77 Q57 81 60 76 Q63 81 66 77"/></g><path class="whiskers" d="M22 68 L8 65 M22 74 L8 76 M98 68 L112 65 M98 74 L112 76"/><g class="paws"><ellipse class="paw paw-l f-butter" cx="38" cy="103" rx="10.5" ry="7.5"/><ellipse class="paw paw-r f-butter" cx="82" cy="103" rx="10.5" ry="7.5"/></g></svg></span>
                         <div class="featured-media">
                             <img src="./images/bunny-card.jpg" alt="Illustration of a bunny" width="900" height="900" loading="lazy" decoding="async">
                         </div>
                         <div class="featured-body">
-                            <div>
+                            <h3>Bunny</h3>
+                            <div class="featured-price">
                                 <span class="from">Price</span>
-                                <h3>Bunny</h3>
+                                <span class="price-pill">₹8,000</span>
                             </div>
-                            <span class="price-pill">₹8,000</span>
                         </div>
                     </a>
                 </div>
@@ -247,13 +286,15 @@
         <!-- ============ CTA ============ -->
         <section class="section">
             <div class="container">
-                <div class="cta-band tactile" data-reveal>
-                    <div>
+                <div class="cta-band tactile" data-reveal data-peek-host>
+                    <span class="peek peek--cat" aria-hidden="true"><svg class="critter critter--cat " viewBox="0 0 120 112" aria-hidden="true" focusable="false"><g class="ear ear-l"><path class="f-butter" d="M27 47 L23 13 Q23 8 28 10 L55 27 Z"/><path class="f-pink ns" d="M31 36 L29.5 18 L45 28 Z"/></g><g class="ear ear-r"><path class="f-butter" d="M93 47 L97 13 Q97 8 92 10 L65 27 Z"/><path class="f-pink ns" d="M89 36 L90.5 18 L75 28 Z"/></g><ellipse class="head f-butter" cx="60" cy="62" rx="38" ry="32"/><path class="stripes" d="M60 32 V41 M51 33.5 V40 M69 33.5 V40"/><ellipse class="muzzle f-white ns" cx="60" cy="77" rx="20" ry="12"/><circle class="blush" cx="29" cy="73" r="5"/><circle class="blush" cx="91" cy="73" r="5"/><g class="eyes"><g class="eye eye-l"><ellipse class="f-ink ns" cx="44" cy="60" rx="5.5" ry="6.5"/><circle class="f-white ns" cx="45.6" cy="57.8" r="1.9"/></g><g class="eye eye-r"><ellipse class="f-ink ns" cx="76" cy="60" rx="5.5" ry="6.5"/><circle class="f-white ns" cx="77.6" cy="57.8" r="1.9"/></g></g><g class="snout"><path class="nose f-coral" d="M56.5 69.5 H63.5 L60 73.5 Z"/><path class="mouth" d="M60 74 V76 M54 77 Q57 81 60 76 Q63 81 66 77"/></g><path class="whiskers" d="M22 68 L8 65 M22 74 L8 76 M98 68 L112 65 M98 74 L112 76"/><g class="paws"><ellipse class="paw paw-l f-butter" cx="38" cy="103" rx="10.5" ry="7.5"/><ellipse class="paw paw-r f-butter" cx="82" cy="103" rx="10.5" ry="7.5"/></g></svg></span>
+                    <span class="cta-paw" aria-hidden="true"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-paw"/></svg></span>
+                    <div class="cta-copy">
                         <h2>Ready to meet your new best friend?</h2>
                         <p>Drop in, call, or send us a message. We’re here to help you and your furry friends.</p>
                     </div>
                     <div class="btn-row">
-                        <a class="btn" href="./contact.html">Get in touch <span class="arrow" aria-hidden="true">→</span></a>
+                        <a class="btn" href="./contact.html">Get in touch <svg class="icon arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a>
                         <a class="btn btn--white" href="./testimonials.html">Read pet parent stories</a>
                     </div>
                 </div>
@@ -262,11 +303,12 @@
     </main>
 
     <footer class="site-footer">
+        <span class="footer-bunny" aria-hidden="true"><svg class="critter critter--bunny hop-bunny " viewBox="0 0 70 60" aria-hidden="true" focusable="false"><circle class="tail f-white" cx="11" cy="37" r="5.5"/><g transform="rotate(-14 45 22)"><ellipse class="f-white" cx="45" cy="9" rx="4.2" ry="12"/></g><g transform="rotate(10 53 22)"><ellipse class="f-white" cx="53" cy="9" rx="4.2" ry="12"/><ellipse class="f-pink ns" cx="53" cy="10" rx="1.6" ry="7"/></g><ellipse class="f-white" cx="30" cy="39" rx="20" ry="15"/><circle class="head f-white" cx="50" cy="28" r="12.5"/><circle class="f-ink ns" cx="54.500" cy="26.500" r="2.2"/><circle class="blush" cx="50" cy="33" r="3"/><ellipse class="nose f-coral ns" cx="62" cy="29.5" rx="2" ry="1.6"/><ellipse class="paw f-white" cx="22" cy="53.5" rx="9" ry="3.8"/><ellipse class="paw f-white" cx="44" cy="53.5" rx="6.500" ry="3.5"/></svg></span>
         <div class="container">
             <div class="footer-grid">
                 <div class="footer-col">
                     <a class="footer-brand" href="./index.html">
-                        <img src="https://cdn-icons-png.flaticon.com/512/3028/3028549.png" alt="" width="40" height="40" loading="lazy">
+                        <img src="./images/logo.svg" alt="" width="40" height="40" loading="lazy">
                         <span>Pet Pals</span>
                     </a>
                     <p>Where love meets care for every pet. A trusted place for pet lovers since 2010.</p>
@@ -297,11 +339,16 @@
             </div>
             <div class="footer-bottom">
                 <span>© Pet Pals. Made with love for every paw.</span>
-                <span>Display font made from <a href="http://www.onlinewebfonts.com/fonts" target="_blank" rel="noopener">Web Fonts</a>, licensed by CC BY 4.0</span>
+                <span>Display font: <a href="https://fonts.google.com/specimen/Titan+One" target="_blank" rel="noopener">Titan One</a>, SIL Open Font License 1.1</span>
             </div>
         </div>
     </footer>
 
+    <button class="to-top" type="button" aria-label="Back to top" hidden>
+        <span class="to-top-ball" aria-hidden="true"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-arrow-up"/></svg></span>
+    </button>
+
+    <script src="./motion.js" defer></script>
     <script src="./main.js" defer></script>
 </body>
 
