@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Pet Pals">
+  <circle cx="32" cy="32" r="29" fill="#FBCB5B" stroke="#2D4D8A" stroke-width="4"/>
+  <g fill="#2D4D8A">
+    <ellipse cx="18.500" cy="28" rx="5" ry="6.500" transform="rotate(-18 18.500 28)"/>
+    <ellipse cx="27" cy="18.500" rx="5" ry="6.500" transform="rotate(-6 27 18.500)"/>
+    <ellipse cx="37" cy="18.500" rx="5" ry="6.500" transform="rotate(6 37 18.500)"/>
+    <ellipse cx="45.500" cy="28" rx="5" ry="6.500" transform="rotate(18 45.500 28)"/>
+    <path d="M32 29c-7.500 0-13 6-13 12 0 4.500 3.500 7.500 7.500 7.500 2.300 0 3.500-1.200 5.500-1.200s3.200 1.200 5.500 1.200c4 0 7.500-3 7.500-7.500 0-6-5.500-12-13-12z"/>
+  </g>
+  <path d="M32 44.500c-2.600-1.800-4.200-3.200-4.200-5a2.300 2.300 0 0 1 4.200-1.200 2.300 2.300 0 0 1 4.200 1.200c0 1.800-1.600 3.200-4.200 5z" fill="#FF624F"/>
+</svg>
