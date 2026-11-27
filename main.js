@@ -809,6 +809,21 @@
     window.setInterval(hop, 12000);
   })();
 
+  /* Footer stage: tap any of the critters for a little hop and some hearts. */
+  (function initFooterStage() {
+    var stage = document.querySelector(".footer-stage");
+    if (!stage) return;
+
+    stage.addEventListener("click", function (event) {
+      var critter = event.target.closest ? event.target.closest(".stage-critter, .stage-runner") : null;
+      if (!critter || Motion.reduced()) return;
+      Motion.burstFrom(critter, { count: 5, spread: 44, kinds: ["heart", "paw:gold", "sparkle"] });
+      critter.classList.remove("is-booped");
+      void critter.offsetWidth;
+      critter.classList.add("is-booped");
+    });
+  })();
+
   /* ---------------------------------------------------------------------
      10. Home — mascot pup (tilt toward the cursor, happy hop, hearts, and
          a five-click paw-confetti easter egg), marquee speed, paw trail.
