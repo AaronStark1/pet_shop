@@ -1,0 +1,194 @@
+{
+  "recordedAt": "2026-11-27T13:02:15.301Z",
+  "note": "SHA-256 of the site files the reel films. The reel reads them through http://localhost:8765 and never writes to them.",
+  "files": {
+    "index.html": {
+      "bytes": 52785,
+      "sha256": "d215c70a97649d96b41f82b7d2f35b4437dc08da8fdffc068a12f644003f2840"
+    },
+    "pets.html": {
+      "bytes": 98177,
+      "sha256": "1e86ea7f178c4a696207683319d3fba7bf0cf68b105d4be50ba094fed135de90"
+    },
+    "services.html": {
+      "bytes": 44658,
+      "sha256": "49aac2135eb0926e3a5ea1ff88ffa50b6d2ea068e175422bbb336074b2bba0e6"
+    },
+    "about.html": {
+      "bytes": 45220,
+      "sha256": "7bc4fe799f8043abef6f95f13be1f38f040fbe108461953b31c0e807e95f4a9f"
+    },
+    "testimonials.html": {
+      "bytes": 40555,
+      "sha256": "31cb45a15fe42154d707427b7e5aea67d2bb771d0cbf5112ad885c2d606a70a3"
+    },
+    "contact.html": {
+      "bytes": 39777,
+      "sha256": "0d8e2e1fe5df9ca00fe2b58a581a1cbde6646bb91b9e097ddff58571647bdb2b"
+    },
+    "index.css": {
+      "bytes": 110638,
+      "sha256": "9d986eb02fed3d9f508e1c59d76877cbea7aa20b9a0c4d5f07510fbc6acb2fba"
+    },
+    "main.js": {
+      "bytes": 34237,
+      "sha256": "6bb48e750c4e90a2c17756b8bc80a25d878e422660561c27688b28e619a2ae8e"
+    },
+    "motion.js": {
+      "bytes": 13895,
+      "sha256": "33470afcf8f7069962aeab2254fc909be60fe8d2eaa958997d807fc64131ef02"
+    },
+    "images/bunny-card.jpg": {
+      "bytes": 90967,
+      "sha256": "9fbb457313a61472aee49471e308cfba21045c320355aabea399f23608bd7bac"
+    },
+    "images/bunny.jpg": {
+      "bytes": 1761187,
+      "sha256": "559c7cd6e5fe6db9763e8ce44134754888858251511f7be55f11bb411b145f7e"
+    },
+    "images/cat-card.jpg": {
+      "bytes": 70576,
+      "sha256": "29948ee870f3bf9d17636ed754f4cce8227e47f1f416fb136b5d2e49216ff1a0"
+    },
+    "images/cat.jpg": {
+      "bytes": 1466809,
+      "sha256": "e25a130a9c420f341d730bf28271332459cf504e7fe4f82817de6436341c84b0"
+    },
+    "images/dog-card.jpg": {
+      "bytes": 84602,
+      "sha256": "3e12559c4ddcc9efa91a0bb73d8f9a70ec32da7530403afb92b9375630618653"
+    },
+    "images/dog.jpg": {
+      "bytes": 579391,
+      "sha256": "9e1aa03f4fde67691624cbda47fabffbe91294e4f2a08698110ab68104320e7d"
+    },
+    "images/fish-card.jpg": {
+      "bytes": 93805,
+      "sha256": "2740129c4b21c99f97ee9a0e70f7432cee4629b4f1c888f48349ffae99f33c60"
+    },
+    "images/fish.jpg": {
+      "bytes": 357155,
+      "sha256": "90e8d73b96d0c438faff8dad29745e50b8d4d34f9c0054f3e3d0ca8cb1e7a440"
+    },
+    "images/freepik__upload__98625.png": {
+      "bytes": 1148265,
+      "sha256": "4f1b3f0596854d88f6c56cba2aff2fe57f0bd61b51c2dd509dbd9234173838a3"
+    },
+    "images/logo.svg": {
+      "bytes": 894,
+      "sha256": "e064d4409a14d271e76cf4edde5143671522c537a98fe923dc902ac967ceb5e3"
+    },
+    "images/mascot-pup-crop.png": {
+      "bytes": 317961,
+      "sha256": "c6999bc9231b0c3ebb5058ab08ea2a7bad59d327fd594ce3eafd7fc308a52237"
+    },
+    "images/mascot-pup.png": {
+      "bytes": 534118,
+      "sha256": "f239e325de10bf6bbdef0acd3f490d4c0ef313c933270fdcb5cbd90c751d8e47"
+    },
+    "images/petbanner.jpg": {
+      "bytes": 1312465,
+      "sha256": "e779dc480850bdb59aa6a8e458ca8d6aef666e33a37b81ad7b5da798d833bf85"
+    },
+    "images/pets/alaskan.jpg": {
+      "bytes": 70116,
+      "sha256": "1d6d08f2df20ce6a76a134ba7a057ca9241cce2b19b6b141c5a93745041da61e"
+    },
+    "images/pets/angelfish.jpg": {
+      "bytes": 80332,
+      "sha256": "59adc4131dd10109a2a2c3c807f318f261c8b6e103734ad8558cafd527e361e5"
+    },
+    "images/pets/beagle.jpg": {
+      "bytes": 85755,
+      "sha256": "8b6a8f1fe04b88fcd94e3cfabdb291318606b4f5c4bf7491fe4aa992c6f74daf"
+    },
+    "images/pets/bengal.jpg": {
+      "bytes": 79477,
+      "sha256": "ba9dbaa2422235fb03ed40cfa430e7dd053b24b7a634ac9dcbd9e39e02c96d27"
+    },
+    "images/pets/betta.jpg": {
+      "bytes": 81587,
+      "sha256": "350b9798825e8622d366a58f2c92de8b7d20453a5d78160ddf577783344c5442"
+    },
+    "images/pets/black-moor.jpg": {
+      "bytes": 67310,
+      "sha256": "d23e346d58ffa420675880471e921884d545bc7396ac510058257043329f7d8e"
+    },
+    "images/pets/blanc-de-hotot.jpg": {
+      "bytes": 60883,
+      "sha256": "b577683f011aa68335398774f2dbcee71d0e864489e7fa8b378878d6c4c93915"
+    },
+    "images/pets/british-shorthair.jpg": {
+      "bytes": 84218,
+      "sha256": "e8e1ac167a607565c37c215c0a6a04840a0ecb28f8a43503d4e42251d18f3688"
+    },
+    "images/pets/cane-corso.jpg": {
+      "bytes": 68159,
+      "sha256": "739b50b40daf7b905d980283fe08a24d5635fa95b43abb1d0b78ebf05cbd3a76"
+    },
+    "images/pets/creme-dargent.jpg": {
+      "bytes": 65452,
+      "sha256": "27c5c4e741f7f5ce3de866cd64a532db4da79196f68a6f6c7f3a34a00004ca02"
+    },
+    "images/pets/golden-retriever.jpg": {
+      "bytes": 119896,
+      "sha256": "f5448fb664ffb470060fa132504ac01ca8b516e201561c747b2818051bea08d6"
+    },
+    "images/pets/holland-lop.jpg": {
+      "bytes": 85467,
+      "sha256": "7cf3f6f186029af076807dbf442a712bdfdf23de0dee01f792b153157338987c"
+    },
+    "images/pets/labrador.jpg": {
+      "bytes": 76968,
+      "sha256": "c8fee6082d10310fecc9f0327130b5ddb2a1494bf4a0936479d8bc50c47c0940"
+    },
+    "images/pets/oscar.jpg": {
+      "bytes": 111486,
+      "sha256": "bd699b94d1ba5d42bdc4ad5c8a4cd774b69ade4feab92365a94a8868e1a7da4d"
+    },
+    "images/pets/persian.jpg": {
+      "bytes": 58879,
+      "sha256": "95cd617515baba945f019a718db361257d323dc449dddfe88839e5ddc1e5293e"
+    },
+    "images/pets/service-aquarium.jpg": {
+      "bytes": 141411,
+      "sha256": "517e9803ed6121cd9bb95115faadf8295deca5d1f67c6d56c4666f75248d4c24"
+    },
+    "images/pets/service-grooming.jpg": {
+      "bytes": 42283,
+      "sha256": "638000dfd6390ef124a27bf1aa6fcfca38e6aae9185c4c8db6fdfb8b7690a5da"
+    },
+    "images/pets/service-training.jpg": {
+      "bytes": 58054,
+      "sha256": "1b9ded4c23c5ae83b8d262251ea32561f19fcf1c844b2b1896b5ee76a843bf92"
+    },
+    "images/pets/service-vet.jpg": {
+      "bytes": 46845,
+      "sha256": "74bd745b0390ec37a1e83b5d96a56dd126db4b9f92ae6e0679636a0f3e6be57b"
+    },
+    "images/pets/siamese.jpg": {
+      "bytes": 71745,
+      "sha256": "451a80647cc50bad055e2f23d2710d68bd5c505e243cb169db91c736c947c215"
+    },
+    "images/pets/team-barnaby.jpg": {
+      "bytes": 59480,
+      "sha256": "d3880bedc6c54ba7a524b9547e5cd74efd21e041e351ffaaa84d1e53aa1d4736"
+    },
+    "images/pets/team-cleo.jpg": {
+      "bytes": 42435,
+      "sha256": "15b21a29437d4919a43194dbf2d78691acae00c3fd85f02bd5f477bb7f2c65e2"
+    },
+    "images/pets/team-milo.jpg": {
+      "bytes": 64647,
+      "sha256": "94617a64542c106518b69d0fdadb41e771e419f5c211de15fce01c6180b6319c"
+    },
+    "images/pets/team-pip.jpg": {
+      "bytes": 42745,
+      "sha256": "5adea4db0121be00a396dcd44c02da2d37c84c4c401d04be4ebfbdf7405aa914"
+    },
+    "fonts/titan-one-latin.woff2": {
+      "bytes": 10732,
+      "sha256": "f5f3f60e9246f7e78242697ef18f1fa78467dc4135312208b693e33678e78c4c"
+    }
+  }
+}

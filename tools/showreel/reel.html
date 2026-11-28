@@ -1,0 +1,1360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Pet Pals reel</title>
+<!--
+  The 45-second Pet Pals reel ("from hello to forever home"). Every frame is a pure function of time:
+  window.renderFrame(k) draws output frame k from footage filmed on the running site (capture.mjs +
+  shots*.mjs: 180 or 90 subframes a second under virtual time) and averages three subframes, each
+  drawn with four camera samples, into motion blur. The edit, the cameras, the five drawn transitions
+  (the site's paw mask, the bubble iris, the heart-and-paw deal, the fishbowl iris, the paw parade) and
+  the reel's own graphics (title, cursor or touch indicator, captions, end card) are drawn here; the
+  two paw view transitions between Services, About and Testimonials are the site's own, filmed.
+  window.renderAudio() renders the score. ?aspect=16x9 (1920×1080, 60 fps) or ?aspect=9x16 (1080×1920, 30 fps).
+
+  House rules (brief §8): only the site's colour tokens and flat mixes of them, exactly the three
+  families the site uses (Titan One, Fredoka, Inter) from the site's and the cached files, hard edges,
+  hard offset shadows; rounded forms only where the site has them (the paw, bubbles, the bowl, the play
+  disc, the cursor the brief specifies). No ramps of colour, glows, blur passes, bloom, vignettes.
+-->
+<link rel="stylesheet" href="fonts.css" />
+<style>
+@font-face {
+  font-family: "Titan One";
+  font-display: block;
+  src: url("site/fonts/titan-one-latin.woff2") format("woff2");
+}
+html, body { margin: 0; overflow: hidden; background: #FBCB5B; }
+canvas#gl { position: absolute; left: 0; top: 0; }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<script type="module">
+import * as TL from "./timeline.mjs";
+import { cover, cubicBezier, pawSize, PAW, PAW_CENTRE, EASE_OUT, EASE_SPRING, EASE_IN_OUT } from "./lib/paw.js";
+
+// ───────────────────────────── setup ─────────────────────────────
+const params = new URLSearchParams(location.search);
+const ASPECT = params.get("aspect") === "9x16" ? "9x16" : "16x9";
+const V = ASPECT === "9x16";
+const W = V ? 1080 : 1920, H = V ? 1920 : 1080;
+const PAGE = V ? { w: 432, h: 768 } : { w: 1600, h: 900 };
+/** Output px per page CSS px at zoom 1. */
+const S0 = W / PAGE.w;
+const FPS = TL.FPS[ASPECT], SUB_FPS = TL.SUB_FPS[ASPECT], SUB = 3, CAM_SAMPLES = 4;
+const DURATION = TL.DURATION;
+const MAX_ZOOM = V ? 1.2 : 1.25;
+const VMAX = Math.max(W, H) / 100;
+const DISPLAY = '"Titan One"';
+const HEAD = '"Fredoka"';
+const BODY = '"Inter"';
+
+// the site's tokens (index.css :root), and the flat mixes the reel uses
+const C = {
+  gold: "#FBCB5B", canvas: "#FFFDF5", blue: "#2D4D8A", peri: "#5E76C5", sky: "#89CFF0", terra: "#CE865E",
+  coral: "#FF624F", white: "#FFFFFF", slate: "#17233D", butter: "#FFF1C9", skyWash: "#E4F4FC", peach: "#FBE6DA",
+};
+const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+const mix = (a, b, k) => { const x = hex(a), y = hex(b); return "#" + x.map((v, i) => Math.round((v * k + y[i] * (1 - k)) * 255).toString(16).padStart(2, "0")).join(""); };
+/** The critter fills the site derives with color-mix() (index.css §7). */
+const CRIT = { choc: mix(C.terra, C.slate, 0.55), pink: mix(C.coral, C.white, 0.5) };
+
+const clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x);
+const lerp = (a, b, u) => a + (b - a) * u;
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const easeInOut = (u) => ((u = clamp(u)) < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
+
+/** Monotone cubic (Fritsch–Carlson) through [time, value] keys: never overshoots. */
+function monotone(keys) {
+  const n = keys.length, xs = keys.map((k) => k[0]), ys = keys.map((k) => k[1]);
+  if (n === 1) return () => ys[0];
+  const d = [], m = new Array(n);
+  for (let i = 0; i < n - 1; i++) d.push((ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i]));
+  m[0] = d[0];
+  m[n - 1] = d[n - 2];
+  for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2;
+  for (let i = 0; i < n - 1; i++) {
+    if (d[i] === 0) { m[i] = 0; m[i + 1] = 0; continue; }
+    const a = m[i] / d[i], b = m[i + 1] / d[i], s = a * a + b * b;
+    if (s > 9) { const k = 3 / Math.sqrt(s); m[i] = k * a * d[i]; m[i + 1] = k * b * d[i]; }
+  }
+  return (x) => {
+    if (x <= xs[0]) return ys[0];
+    if (x >= xs[n - 1]) return ys[n - 1];
+    let i = 0;
+    while (x > xs[i + 1]) i++;
+    const h = xs[i + 1] - xs[i], u = (x - xs[i]) / h, u2 = u * u, u3 = u2 * u;
+    return (2 * u3 - 3 * u2 + 1) * ys[i] + (u3 - 2 * u2 + u) * h * m[i] + (-2 * u3 + 3 * u2) * ys[i + 1] + (u3 - u2) * h * m[i + 1];
+  };
+}
+
+// ───────────────────────────── the edit ─────────────────────────────
+const { SEGMENTS, CUTS, APP_PAWS } = TL.edit(ASPECT);
+
+/**
+ * Camera keys per segment, [reel t, cx, cy, zoom] in the shot's page CSS px, or
+ * [reel t, anchor, zoom, [dx, dy]] to centre on an element recorded during capture. Zoom 1 shows
+ * the whole viewport; the capture density allows up to MAX_ZOOM without softening.
+ */
+const CAMERA = V ? {
+  // the phone cut: the site's own stacked composition does the framing; the camera breathes and pushes in
+  title: [[0, 216, 384, 1]],
+  H: [[0.8, 216, 384, 1.0], [4.6, 216, 384, 1.0], [5.0, "mascot", 1.1, [0, -40]], [6.9, "mascot", 1.12, [0, -40]], [7.5, 216, 384, 1.0], [9.9, 216, 384, 1.0]],
+  P: [[8.9, 216, 384, 1.0], [11.9, 216, 384, 1.0], [12.3, "heart", 1.12, [-60, 80]], [12.9, "heart", 1.12, [-60, 80]], [13.2, 216, 384, 1.0], [18.05, 216, 384, 1.0]],
+  S: [[17.9, 216, 384, 1.0], [19.0, 216, 384, 1.0], [19.35, 216, 384, 1.05], [20.85, 216, 384, 1.0], [22.4, 216, 384, 1.05]],
+  AB: [[21.6, 216, 384, 1.0], [23.0, 216, 384, 1.0], [23.35, "story", 1.08, [0, 40]], [23.8, 216, 384, 1.0], [26.4, 216, 384, 1.0]],
+  T: [[25.6, 216, 384, 1.0], [27.0, 216, 384, 1.0], [27.8, "quote", 1.1, [0, 0]], [28.0, 216, 384, 1.0], [30.4, 216, 384, 1.04]],
+  C: [[29.4, 216, 384, 1.0], [32.95, 216, 384, 1.0], [33.15, "cat", 1.12, [0, 120]], [33.5, "cat", 1.12, [0, 120]], [33.9, 216, 384, 1.0], [35.4, 216, 384, 1.0]],
+  C2: [[34.6, 216, 384, 1.0], [37.9, 216, 384, 1.05]],
+  F: [[37.1, 216, 384, 1.0], [38.4, 216, 384, 1.0], [38.9, 216, 548, 1.06], [40.0, 216, 548, 1.06], [41.4, 216, 548, 1.06]],
+  E: [[40.6, 216, 384, 1.0], [44.9, 216, 400, 1.03]],
+  gold: [[0, 216, 384, 1]],
+} : {
+  title: [[0, 800, 450, 1]],
+  H: [[1.4, 800, 450, 1.0], [4.2, 800, 450, 1.0], [5.0, "mascot", 1.08, [0, -120]], [6.95, "mascot", 1.09, [0, -120]], [7.7, 800, 450, 1.02], [8.5, 800, 450, 1.0], [9.9, 800, 450, 1.0]],
+  P: [
+    [8.9, 800, 450, 1.0], [9.55, 800, 450, 1.0], [9.95, "cats", 1.15, [160, 60]], [10.2, "cats", 1.15, [160, 60]], [10.75, 800, 450, 1.0],
+    [11.9, 800, 450, 1.0], [12.4, "siamese", 1.18, [0, -40]], [13.15, "siamese", 1.18, [0, -40]], [13.5, 800, 450, 1.0],
+    [15.4, 800, 450, 1.0], [15.9, "search", 1.12, [0, 150]], [16.9, "search", 1.12, [0, 150]], [17.3, 800, 450, 1.0], [18.05, 800, 450, 1.0],
+  ],
+  SAT: [
+    [17.9, 800, 450, 1.0], [18.7, 800, 450, 1.0], [19.2, 800, 450, 1.0], [19.75, 820, 430, 1.06], [20.2, 800, 450, 1.0], [20.9, 800, 440, 1.05],
+    [21.3, 800, 450, 1.0], [22.9, 800, 450, 1.0], [23.35, 800, 450, 1.0], [24.2, "story", 1.08, [40, 0]], [24.5, 800, 450, 1.0],
+    [26.95, 800, 450, 1.0], [27.4, 800, 450, 1.0], [29.4, "quote", 1.12, [0, 0]], [30.4, "quote", 1.12, [0, 0]],
+  ],
+  C: [[29.4, 800, 450, 1.0], [32.85, 800, 450, 1.0], [33.2, "cat", 1.12, [0, 80]], [33.6, "cat", 1.12, [0, 80]], [34.05, 800, 450, 1.0], [35.4, 800, 450, 1.02]],
+  C2: [[34.6, 800, 450, 1.0], [37.9, 800, 450, 1.06]],
+  F: [[37.1, 800, 450, 1.0], [38.4, 800, 450, 1.0], [38.95, "runner", 1.1, [0, -90]], [39.6, "runner", 1.1, [0, -90]], [40.15, 800, 450, 1.0], [41.4, 800, 450, 1.0]],
+  E: [[40.6, 800, 450, 1.0], [44.9, 800, 450, 1.04]],
+  gold: [[0, 800, 450, 1]],
+};
+
+// ───────────────────────────── footage ─────────────────────────────
+const META = {};
+const SHOT_IDS = [];
+for (const s of Object.values(SEGMENTS)) if (s.shot && !SHOT_IDS.includes(s.shot)) SHOT_IDS.push(s.shot);
+
+function shotIndex(seg, T) {
+  const meta = META[seg.shot];
+  return clamp(Math.round((T - seg.from) * meta.fps), 0, meta.frames.length - 1);
+}
+/** An anchor's rect [x, y, w, h] (page px) in a segment's shot at reel time T, from the nearest recorded frame. */
+function anchorAt(segId, name, T) {
+  const seg = SEGMENTS[segId], frames = META[seg?.shot]?.frames;
+  if (!frames) return null;
+  let i = shotIndex(seg, T);
+  i -= i % 3;
+  for (let k = i; k >= 0; k -= 3) if (frames[k].a && frames[k].a[name]) return frames[k].a[name];
+  for (let k = i; k < frames.length; k += 3) if (frames[k].a && frames[k].a[name]) return frames[k].a[name];
+  return null;
+}
+
+/**
+ * Page px a segment's camera may look past the bottom of its footage, into the segment's own flat field: on the
+ * phone the footer's critter stage sits at the very bottom of the page, under the platform's bottom bar even at
+ * full scroll, so the F camera lifts it into the safe zone over the footer's own dark slate.
+ */
+const OVERSCAN = V ? { F: 170 } : {};
+const CAM = {};
+function buildCameras() {
+  for (const [segId, keys] of Object.entries(CAMERA)) {
+    const pts = keys.map((k) => {
+      if (typeof k[1] === "string") {
+        const r = anchorAt(segId, k[1], k[0]);
+        if (!r) throw new Error(`camera ${segId}: no anchor "${k[1]}" at ${k[0]}`);
+        const [dx, dy] = k[3] ?? [0, 0];
+        return [k[0], r[0] + r[2] / 2 + dx, r[1] + r[3] / 2 + dy, k[2]];
+      }
+      return k;
+    });
+    const fx = monotone(pts.map((p) => [p[0], p[1]]));
+    const fy = monotone(pts.map((p) => [p[0], p[2]]));
+    const fz = monotone(pts.map((p) => [p[0], p[3]]));
+    CAM[segId] = (T) => {
+      const z = clamp(fz(T), 1, MAX_ZOOM);
+      const hw = PAGE.w / 2 / z, hh = PAGE.h / 2 / z;
+      return [clamp(fx(T), hw, PAGE.w - hw), clamp(fy(T), hh, PAGE.h - hh + (OVERSCAN[segId] ?? 0)), z];
+    };
+  }
+  for (const id of Object.keys(SEGMENTS)) CAM[id] ??= () => [PAGE.w / 2, PAGE.h / 2, 1];
+}
+/** Page px → output px through a camera. */
+const toScreen = (cam, x, y) => [(x - cam[0]) * cam[2] * S0 + W / 2, (y - cam[1]) * cam[2] * S0 + H / 2];
+
+// ───────────────────────────── drawing helpers ─────────────────────────────
+const overlay = [0, 1, 2].map(() => {
+  const c = document.createElement("canvas");
+  c.width = W;
+  c.height = H;
+  // software-rasterised from the first stroke, so the same frame comes out the same on every page, every run
+  c.getContext("2d", { willReadFrequently: true });
+  return c;
+});
+let PHOTO = null; // the title card's photo: the site's own Golden Retriever (images/pets/golden-retriever.jpg)
+let PUP = null; // the site's pup critter (index.html .peek--pup), eyes open / closed
+let PUP_BLINK = null;
+let FISH = null; // the footer fishbowl's jumper (index.html .fish-bowl .jumper)
+let DEAL = []; // the heart-and-paw deal, laid out once
+let PHOTO_REGION = null; // where the title drew the photograph (the colour audit leaves it alone)
+
+/** Boxes of the type drawn in the current overlay pass ([x0, y0, x1, y1] output px, with the canvas transform applied). */
+let TYPE_BOXES = [];
+function noteType(g, text, x, y, size, below = 0.08) {
+  const w = g.measureText(text).width;
+  const m = g.getTransform();
+  const pts = [[x, y - size * 0.78], [x + w, y + size * below]].map(([px, py]) => [m.a * px + m.c * py + m.e, m.b * px + m.d * py + m.f]);
+  TYPE_BOXES.push({ text, box: [pts[0][0], pts[0][1], pts[1][0], pts[1][1]].map((v) => Math.round(v)) });
+}
+function setFont(g, weight, size, family, tracking = 0) {
+  g.font = `${weight} ${size}px ${family}`;
+  g.letterSpacing = `${tracking * size}px`;
+}
+/** A rounded-corner rectangle path (arcTo), for the shapes the site itself rounds: cards, the cursor, captions. */
+function roundedPath(g, x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
+  g.beginPath();
+  g.moveTo(x + r, y);
+  g.arcTo(x + w, y, x + w, y + h, r);
+  g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r);
+  g.arcTo(x, y, x + w, y, r);
+  g.closePath();
+}
+/** The site's tactile card: flat fill, a 3 px brand-blue border, a hard offset shadow. */
+function tactile(g, x, y, w, h, r, fill, shadow, k) {
+  const sh = shadow * k;
+  g.fillStyle = C.blue;
+  roundedPath(g, x + sh, y + sh, w, h, r);
+  g.fill();
+  g.fillStyle = fill;
+  roundedPath(g, x, y, w, h, r);
+  g.fill();
+  g.lineWidth = 3 * k;
+  g.strokeStyle = C.blue;
+  roundedPath(g, x + 1.5 * k, y + 1.5 * k, w - 3 * k, h - 3 * k, Math.max(0, r - 1.5 * k));
+  g.stroke();
+}
+
+// the site's sprite shapes (index.html <symbol id="i-heart|i-paw|i-sparkle">), in a 24-unit box
+const HEART = new Path2D("M12 20.3S3.6 15 3.6 9.3c0-2.9 2.2-4.9 4.7-4.9 1.5 0 2.9.8 3.7 2.1.8-1.3 2.2-2.1 3.7-2.1 2.5 0 4.7 2 4.7 4.9C20.4 15 12 20.3 12 20.3z");
+const PAW_PAD = new Path2D("M12 11.3c-3.3 0-5.7 2.7-5.7 5.2 0 1.9 1.5 3.1 3.2 3.1 1 0 1.6-.5 2.5-.5s1.5.5 2.5.5c1.7 0 3.2-1.2 3.2-3.1 0-2.5-2.4-5.2-5.7-5.2z");
+const PAW_TOES = [[5.6, 10.4], [9.7, 5.9], [14.3, 5.9], [18.4, 10.4]];
+const SPARKLE = new Path2D("M12 2.5c.7 5 2.5 6.8 7.5 7.5-5 .7-6.8 2.5-7.5 7.5-.7-5-2.5-6.8-7.5-7.5 5-.7 6.8-2.5 7.5-7.5z");
+/** One sprite shape (24-unit box) centred at (x, y), `size` px across. */
+function sprite(g, kind, x, y, size, rot, fill, { stroke = C.blue, lw = 0, shadow = 0, shadowColor = C.blue } = {}) {
+  const s = size / 24;
+  const shape = (dx, dy, f, st) => {
+    g.save();
+    g.translate(x + dx, y + dy);
+    g.rotate(rot);
+    g.scale(s, s);
+    g.translate(-12, -12);
+    if (kind === "paw") {
+      g.fillStyle = f;
+      g.fill(PAW_PAD);
+      for (const [cx, cy] of PAW_TOES) { g.beginPath(); g.ellipse(cx, cy, 2.3, 2.9, 0, 0, Math.PI * 2); g.fill(); }
+      if (st && lw) {
+        g.lineWidth = lw / s; g.strokeStyle = st; g.lineJoin = "round";
+        g.stroke(PAW_PAD);
+        for (const [cx, cy] of PAW_TOES) { g.beginPath(); g.ellipse(cx, cy, 2.3, 2.9, 0, 0, Math.PI * 2); g.stroke(); }
+      }
+    } else {
+      const p = kind === "heart" ? HEART : SPARKLE;
+      g.fillStyle = f;
+      g.fill(p);
+      if (st && lw) { g.lineWidth = lw / s; g.strokeStyle = st; g.lineJoin = "round"; g.stroke(p); }
+    }
+    g.restore();
+  };
+  if (shadow) shape(shadow, shadow, shadowColor, null);
+  shape(0, 0, fill, stroke);
+}
+
+/** A word that rises from behind its own baseline mask (translateY 105 % → 0, ease-out (.16,1,.3,1)). */
+function maskRise(g, text, x, y, size, t0, T, draw, dur = 0.7) {
+  const u = EASE_OUT(prog(T, t0, t0 + dur));
+  if (u <= 0) return;
+  g.save();
+  g.beginPath();
+  g.rect(x - size * 0.3, y - size * 1.25, (g.measureText(text).width + size * 0.6) * 1.05 + size * 0.5, size * 1.6);
+  g.clip();
+  draw(x, y + size * 1.05 * (1 - u));
+  g.restore();
+}
+
+/** The site's display lockup: Titan One, a white face with a brand-blue stroke over coral / gold / periwinkle drop layers. */
+function lockupWord(g, text, x, y, size) {
+  const drop = 11 * (size / 207);
+  setFont(g, 400, size, DISPLAY, 0.01);
+  g.textBaseline = "alphabetic";
+  g.fillStyle = C.peri; g.fillText(text, x, y + drop * 3);
+  g.fillStyle = C.gold; g.fillText(text, x, y + drop * 2);
+  g.fillStyle = C.coral; g.fillText(text, x, y + drop);
+  g.lineJoin = "round";
+  g.lineWidth = Math.min(6 * S0, Math.max(2 * S0, 0.03 * size)) * 2;
+  g.strokeStyle = C.blue;
+  g.strokeText(text, x, y);
+  g.fillStyle = C.white;
+  g.fillText(text, x, y);
+  noteType(g, text, x, y, size, (drop * 3) / size + 0.03);
+}
+
+/** The site's kicker: a 44 × 3 px rule that wipes in from the left, then Fredoka 700 caps at 0.14em. */
+function kicker(g, text, x, y, size, t0, T, color = C.blue) {
+  const k = size / 14;
+  const ruleU = EASE_OUT(prog(T, t0, t0 + 0.45));
+  if (ruleU > 0) {
+    g.fillStyle = color;
+    g.fillRect(x, y - size * 0.42 - 1.5 * k, 44 * k * ruleU, 3 * k);
+  }
+  setFont(g, 700, size, HEAD, 0.14);
+  maskRise(g, text, x + 44 * k + size * 0.7, y, size, t0 + 0.1, T, (xx, yy) => { g.fillStyle = color; g.fillText(text, xx, yy); noteType(g, text, xx, yy, size); }, 0.6);
+}
+
+// ───────────────────────────── the title ─────────────────────────────
+/** A paw-shaped window ([dx, dy, rx, ry] ellipses about c, in units of s), each toe scaled by its own pop. */
+function pawWindowPath(cx, cy, s, pops) {
+  const p = new Path2D();
+  PAW.forEach(([dx, dy, rx, ry], i) => {
+    const k = pops[i];
+    if (k <= 0.001) return;
+    p.moveTo(cx + dx * s + rx * s * k, cy + dy * s);
+    p.ellipse(cx + dx * s, cy + dy * s, rx * s * k, ry * s * k, 0, 0, Math.PI * 2);
+  });
+  return p;
+}
+function drawTitle(g, T) {
+  const z = lerp(1, 1.03, easeInOut(prog(T, 0, 2.4)));
+  g.save();
+  g.translate(W / 2, H / 2);
+  g.scale(z, z);
+  g.translate(-W / 2, -H / 2);
+  // the card slides in from the right
+  const [c0, c1] = TL.T.titleCard;
+  const slide = EASE_OUT(prog(T, c0, c1));
+  const cw = V ? 820 : 640, ch = V ? 640 : 540;
+  const cx0 = V ? W / 2 : 1372, cy0 = V ? 1205 : 560;
+  const cx = cx0 + (1 - slide) * (W - cx0 + cw);
+  const k = V ? 2.0 : 1.25; // px per site px for the card's border and shadows
+  const x0 = cx - cw / 2, y0 = cy0 - ch / 2;
+  // the pup peeks over the card's top edge (behind it), and blinks
+  const [p0, p1] = TL.T.titlePeek;
+  const peek = EASE_SPRING(prog(T, p0, p1 - 0.02));
+  if (PUP && peek > 0) {
+    const pw = V ? 250 : 190, ph = pw * (112 / 120);
+    const px = cx + cw * 0.22 - pw / 2, rest = y0 - ph * 0.62;
+    const py = rest + (1 - peek) * ph * 0.9;
+    const blink = T >= TL.T.titleBlink && T < TL.T.titleBlink + 0.14;
+    g.save();
+    g.beginPath();
+    g.rect(0, 0, W, y0 + 4 * k);
+    g.clip();
+    g.drawImage(blink ? PUP_BLINK : PUP, px, py, pw, ph);
+    g.restore();
+  }
+  tactile(g, x0, y0, cw, ch, 28 * k, C.canvas, 8, k);
+  // the paw window opens on the photo: pad first, then a pop per toe (the reel's paw pads)
+  const s = V ? 700 : 560;
+  const pcx = cx, pcy = cy0 + ch * (V ? 0.16 : 0.13);
+  const padPop = EASE_SPRING(prog(T, TL.T.titlePaw, TL.T.titlePaw + 0.3));
+  const pops = [padPop, ...TL.T.titleToes.map((t) => EASE_SPRING(prog(T, t, t + 0.26)))];
+  if (padPop > 0 && PHOTO) {
+    const win = pawWindowPath(pcx, pcy, s, pops);
+    // coral silhouette 6 px behind, then the photo inside a 3 px brand-blue rim
+    g.save();
+    g.translate(6 * k, 6 * k);
+    g.fillStyle = C.coral;
+    g.fill(win);
+    g.restore();
+    g.lineWidth = 6 * k;
+    g.strokeStyle = C.blue;
+    g.stroke(win);
+    g.save();
+    g.clip(win);
+    // the retriever's face (near (0.47, 0.36) of the photo) sits in the pad, at the smallest scale that still
+    // covers every toe: the paw spans ±0.43 s across and −0.57 s … +0.26 s down from the pad centre
+    const fx = 0.47, fy = 0.36, cy = pcy + 0.02 * s;
+    const hp = Math.max((0.59 * s) / fy, (0.24 * s) / (1 - fy)), wp = Math.max((0.43 * s) / fx, (0.43 * s) / (1 - fx));
+    const sc = Math.max(hp / PHOTO.height, wp / PHOTO.width) * 1.02;
+    g.drawImage(PHOTO, pcx - PHOTO.width * sc * fx, cy - PHOTO.height * sc * fy, PHOTO.width * sc, PHOTO.height * sc);
+    g.restore();
+    PHOTO_REGION = { path: win, z };
+  } else PHOTO_REGION = null;
+  // PET / PALS mask-rise, then the rule and BEST FRIENDS FOR EVERY FAMILY
+  let size = V ? 200 : 236;
+  const tx = V ? 92 : 132;
+  if (V) {
+    // the phone hook fits the safe width (x 64–1016), drop layers and stroke included
+    setFont(g, 400, size, DISPLAY, 0.01);
+    const w = g.measureText(TL.TITLE.words.join(" ")).width + 0.08 * size;
+    size = Math.floor(size * Math.min(1, (1016 - 24 - tx) / w));
+  }
+  // the phone hook sits in the top third, inside the safe zone (x 64–1016, y 220–1540): one line, PET PALS
+  const lines = V ? [[TL.TITLE.words.join(" "), 440]] : [[TL.TITLE.words[0], 418], [TL.TITLE.words[1], 418 + size * 0.98]];
+  lines.forEach(([word, y], i) => {
+    setFont(g, 400, size, DISPLAY, 0.01);
+    maskRise(g, word, tx, y, size, TL.T.titleWords[i], T, (xx, yy) => lockupWord(g, word, xx, yy, size));
+  });
+  const ks = V ? 30 : 30;
+  kicker(g, TL.TITLE.kicker, tx + 4, lines[lines.length - 1][1] + (V ? 118 : 112), ks, TL.T.titleRule, T);
+  g.restore();
+}
+
+// ───────────────────────────── the cursor and the touch indicator ─────────────────────────────
+function pressState(meta, t) {
+  let pressed = false, burstAge = Infinity, since = Infinity;
+  for (const p of meta.presses) {
+    if (t >= p.down) {
+      burstAge = Math.min(burstAge, t - p.down);
+      if (p.up === null || t < p.up) pressed = true;
+    }
+  }
+  return { pressed, burstAge };
+}
+/** The press burst: 7 (or 5 on touch) hard hearts and paws thrown outward, the site's burst language. */
+function pressBurst(g, x, y, age, scale, count) {
+  if (age < 0 || age > 0.5) return;
+  const u = EASE_OUT(age / 0.5);
+  for (let i = 0; i < count; i++) {
+    const a = (i / count) * Math.PI * 2 - Math.PI / 2;
+    const r = (10 + 34 * u) * scale;
+    const sz = 15 * scale * (1 - 0.65 * prog(age, 0.25, 0.5));
+    if (sz <= 0.5) continue;
+    sprite(g, i % 2 ? "paw" : "heart", x + Math.cos(a) * r, y + Math.sin(a) * r - 8 * scale * u, sz, (i - 3) * 0.12, i % 2 ? C.blue : C.coral, { lw: i % 2 ? 0 : 1.6 * scale });
+  }
+}
+function drawCursor(g, segId, T, cam) {
+  const seg = SEGMENTS[segId];
+  const meta = META[seg.shot];
+  if (!meta) return;
+  const i = shotIndex(seg, T);
+  const f = meta.frames[i];
+  const t = T - seg.from;
+  if (V) return drawTouch(g, segId, T, cam, meta, t);
+  if (!f || !f.m) return;
+  let shown = 0;
+  for (let k = i; k >= 0 && meta.frames[k].m; k--) shown++;
+  const appear = EASE_OUT(clamp(shown / meta.fps / 0.12));
+  const [x, y] = toScreen(cam, f.m[0], f.m[1]);
+  const { pressed, burstAge } = pressState(meta, t);
+  const k = S0 * (0.92 + 0.08 * cam[2]);
+  pressBurst(g, x, y, burstAge, k, 7);
+  if (appear <= 0) return;
+  const size = 25 * k * appear;
+  const sh = pressed ? 0 : 4 * k;
+  const off = pressed ? 2 * k : 0;
+  const r = 7 * k * appear;
+  if (sh) {
+    g.fillStyle = C.blue;
+    roundedPath(g, x - size / 2 + sh, y - size / 2 + sh, size, size, r);
+    g.fill();
+  }
+  g.fillStyle = C.canvas;
+  roundedPath(g, x - size / 2 + off, y - size / 2 + off, size, size, r);
+  g.fill();
+  g.lineWidth = 3 * k * appear;
+  g.strokeStyle = C.blue;
+  roundedPath(g, x - size / 2 + off + 1.5 * k * appear, y - size / 2 + off + 1.5 * k * appear, size - 3 * k * appear, size - 3 * k * appear, Math.max(0, r - 1.5 * k * appear));
+  g.stroke();
+}
+/** 9:16: a 36 px gold square with a 3 px blue keyline, shown around taps; it presses to 0.85 and throws 5 hearts. */
+function drawTouch(g, segId, T, cam, meta, t) {
+  let vis = 0, pressed = false, burstAge = Infinity, at = null;
+  for (const p of meta.presses) {
+    const end = p.up === null ? Infinity : p.up;
+    const a = prog(t, p.down - 0.2, p.down - 0.06), b = 1 - prog(t, end + 0.14, end + 0.32);
+    const v = Math.min(a, b);
+    if (v > vis) { vis = v; at = p; }
+    if (t >= p.down && t < end) pressed = true;
+    if (t >= p.down) burstAge = Math.min(burstAge, t - p.down);
+  }
+  if (!at) return;
+  const [x, y] = toScreen(cam, at.x, at.y);
+  pressBurst(g, x, y, burstAge, W / 1080 * 2.2, 5);
+  if (vis <= 0) return;
+  const size = 36 * 2.2 * EASE_OUT(vis) * (pressed ? 0.85 : 1);
+  g.fillStyle = C.gold;
+  g.fillRect(x - size / 2, y - size / 2, size, size);
+  g.lineWidth = 3 * 2.2;
+  g.strokeStyle = C.blue;
+  g.strokeRect(x - size / 2 + 3.3, y - size / 2 + 3.3, size - 6.6, size - 6.6);
+}
+
+// ───────────────────────────── captions (9:16) ─────────────────────────────
+function drawCaption(g, T) {
+  for (const cap of TL.CAPTIONS) {
+    if (T < cap.from || T > cap.to + 0.4) continue;
+    const size = V ? 40 : 26;
+    setFont(g, 700, size, HEAD, 0.14);
+    const tw = g.measureText(cap.text).width;
+    const k = size / 26;
+    const padX = size * 0.8, padY = size * 0.6;
+    const w = tw + padX * 2, h = size + padY * 2;
+    const x0 = 64, y0 = V ? 1540 - h - 8 * k : H - 80 - h;
+    const inU = EASE_OUT(prog(T, cap.from, cap.from + 0.42));
+    const outU = cover(prog(T, cap.to, cap.to + 0.36));
+    const x = x0 - (1 - inU) * (w + x0 + 12 * k);
+    g.save();
+    g.beginPath();
+    g.rect(x + (w + 12 * k) * outU, y0 - 6 * k, (w + 12 * k) * (1 - outU) + 8 * k, h + 16 * k);
+    g.clip();
+    g.fillStyle = C.blue;
+    roundedPath(g, x + 6 * k, y0 + 6 * k, w, h, 12 * k);
+    g.fill();
+    g.fillStyle = C.butter;
+    roundedPath(g, x, y0, w, h, 12 * k);
+    g.fill();
+    g.lineWidth = 3 * k;
+    g.strokeStyle = C.blue;
+    roundedPath(g, x + 1.5 * k, y0 + 1.5 * k, w - 3 * k, h - 3 * k, 10.5 * k);
+    g.stroke();
+    g.fillStyle = C.slate;
+    g.textBaseline = "middle";
+    g.fillText(cap.text, x + padX, y0 + h / 2 + size * 0.04);
+    TYPE_BOXES.push({ text: cap.text, box: [x, y0, x + w + 6 * k, y0 + h + 6 * k].map((v) => Math.round(v)) });
+    g.textBaseline = "alphabetic";
+    g.restore();
+  }
+}
+
+// ───────────────────────────── the end card ─────────────────────────────
+function drawEndCard(g, T, cam) {
+  const scale = cam[2] * S0;
+  if (V) {
+    // the page is scrolled to the mascot (the real wordmark is out of frame): the lockup, kicker and URL sit at the top
+    const x = 104, y = 470;
+    setFont(g, 400, 176, DISPLAY, 0.01);
+    const size = Math.floor(176 * Math.min(1, (1016 - 24 - x) / (g.measureText(TL.END_CARD.lockup.join(" ")).width + 0.08 * 176)));
+    setFont(g, 400, size, DISPLAY, 0.01);
+    maskRise(g, TL.END_CARD.lockup.join(" "), x, y, size, TL.T.endLockup, T, (xx, yy) => lockupWord(g, TL.END_CARD.lockup.join(" "), xx, yy, size));
+    const ks = 30;
+    kicker(g, TL.END_CARD.kicker, x + 4, y + 112, ks, TL.T.endKicker, T, C.blue);
+    const us = 34;
+    setFont(g, 600, us, BODY, 0);
+    const uw = g.measureText(TL.END_CARD.url).width;
+    const uy = y + 112 + us * 2.4;
+    const u = cover(prog(T, TL.T.endUrl, TL.T.endUrl + 0.6));
+    if (u > 0) {
+      const pad = us * 0.55, bx = x + 4 - pad, by = uy - us * 1.05, bwid = uw + pad * 2, bh = us * 1.6;
+      g.save();
+      g.beginPath();
+      g.rect(bx - 4, by - 4, (bwid + 14) * u + 4, bh + 16);
+      g.clip();
+      tactile(g, bx, by, bwid, bh, 12, C.butter, 4, 2);
+      g.fillStyle = C.slate;
+      g.fillText(TL.END_CARD.url, x + 4, uy);
+      TYPE_BOXES.push({ text: TL.END_CARD.url, box: [bx, by, bx + bwid + 8, by + bh + 8].map((v) => Math.round(v)) });
+      g.restore();
+    }
+    return;
+  }
+  const r = anchorAt("E", "wordmark", T);
+  if (!r) return;
+  {
+    // the spa card's place, right of the mascot's arch, under the wordmark's right half
+    const [rx] = toScreen(cam, r[0] + r[2], r[1] + r[3]);
+    const dish = anchorAt("E", "dish", T);
+    const [, dy] = toScreen(cam, 0, dish ? dish[1] + dish[3] * 0.32 : r[1] + r[3] + 120);
+    const ks = 22 * scale;
+    setFont(g, 700, ks, HEAD, 0.14);
+    const kw = g.measureText(TL.END_CARD.kicker).width + 44 * (ks / 14) + ks * 0.7;
+    const x = rx - kw - 6 * scale;
+    kicker(g, TL.END_CARD.kicker, x, dy, ks, TL.T.endKicker, T, C.blue);
+    // the URL wipes in from the left on a butter tab with a hard shadow
+    const us = 24 * scale;
+    setFont(g, 600, us, BODY, 0);
+    const uw = g.measureText(TL.END_CARD.url).width;
+    const uy = dy + us * 2.6;
+    const u = cover(prog(T, TL.T.endUrl, TL.T.endUrl + 0.6));
+    if (u > 0) {
+      const pad = us * 0.55, bx = x - pad, by = uy - us * 1.05, bwid = uw + pad * 2, bh = us * 1.6;
+      g.save();
+      g.beginPath();
+      g.rect(bx - 4, by - 4, (bwid + 12 * scale) * u + 4, bh + 12 * scale);
+      g.clip();
+      tactile(g, bx, by, bwid, bh, 10 * scale, C.butter, 4, scale);
+      g.fillStyle = C.slate;
+      g.fillText(TL.END_CARD.url, x, uy);
+      g.restore();
+    }
+  }
+}
+
+// ───────────────────────────── §7.3 the heart-and-paw deal ─────────────────────────────
+const DEAL_IN = 0.3, DEAL_OUT = 0.4, DEAL_STAGGER_IN = 0.04, DEAL_STAGGER_OUT = 0.03;
+const dealCut = () => CUTS.find((c) => c.kind === "deal");
+/**
+ * The deal's layout: a grid of solid sprite hearts (3 × 3; 2 × 4 on the phone) that covers the frame by
+ * the swap — with the brief's 40 ms stagger only the first nine shapes can land in the 0.57 s lead — then
+ * five sprite paws that ride in on top while the scene swaps underneath. Entry and exit edges by index.
+ */
+function layoutDeal(size) {
+  const cols = V ? 2 : 3, rows = V ? 4 : 3;
+  const out = [];
+  const fills = [C.coral, C.gold, C.blue, C.gold, C.blue, C.coral, C.blue, C.coral, C.gold];
+  let i = 0;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const cx = ((c + 0.5) / cols) * W + (r % 2 ? 0.05 : -0.05) * (W / cols);
+      // the first row sits a little high and the last a little low: a heart's notch (top) and tip (bottom) are its thin parts
+      const cy = ((r + 0.5) / rows) * H - size * 0.05 + (r === 0 ? -0.08 * size : r === rows - 1 ? 0.14 * size : 0);
+      out.push({ cx, cy, size, kind: "heart", fill: fills[i % fills.length], rot: ((((i * 7) % 17) - 8) * Math.PI) / 180 });
+      i++;
+    }
+  }
+  const paws = V ? [[0.3, 0.2], [0.72, 0.38], [0.28, 0.56], [0.7, 0.72], [0.4, 0.88]] : [[0.18, 0.3], [0.5, 0.55], [0.82, 0.32], [0.32, 0.8], [0.72, 0.78]];
+  for (const [fx, fy] of paws) {
+    out.push({ cx: W * fx, cy: H * fy, size: (V ? 420 : 380) * S0 / 1.2 * (V ? 0.55 : 1), kind: "paw", fill: [C.blue, C.coral, C.gold][i % 3], rot: ((((i * 5) % 17) - 8) * Math.PI) / 180, extra: true });
+    i++;
+  }
+  out.forEach((t, k) => {
+    t.i = k;
+    const along = 0.12 + ((k * 0.618034) % 1) * 0.76;
+    const o = t.size * 0.8;
+    const edge = k % 4;
+    t.from = [[-o, along * H], [along * W, -o], [W + o, along * H], [along * W, H + o]][edge];
+    t.to = [[W + o, (1 - along) * H], [(1 - along) * W, H + o], [-o, (1 - along) * H], [(1 - along) * W, -o]][edge];
+    t.bend = k % 2 ? 0.18 : -0.18;
+  });
+  return out;
+}
+function arc(a, b, bend, u) {
+  const mx = (a[0] + b[0]) / 2 - (b[1] - a[1]) * bend, my = (a[1] + b[1]) / 2 + (b[0] - a[0]) * bend;
+  const v = 1 - u;
+  return [v * v * a[0] + 2 * v * u * mx + u * u * b[0], v * v * a[1] + 2 * v * u * my + u * u * b[1]];
+}
+function dealWindow(shapes = DEAL) {
+  const cut = dealCut();
+  return [cut.at, cut.cover + (shapes.length - 1) * DEAL_STAGGER_OUT + DEAL_OUT];
+}
+function drawDeal(g, T, shapes = DEAL) {
+  const cut = dealCut();
+  if (!cut || !shapes.length) return;
+  const [a, b] = dealWindow(shapes);
+  if (T < a || T > b) return;
+  const k = S0;
+  for (const t of shapes) {
+    const sIn = cut.at + t.i * DEAL_STAGGER_IN;
+    const sOut = cut.cover + t.i * DEAL_STAGGER_OUT;
+    const uIn = EASE_OUT(prog(T, sIn, sIn + DEAL_IN));
+    const uOut = EASE_OUT(prog(T, sOut, sOut + DEAL_OUT));
+    if (uIn <= 0 || uOut >= 1) continue;
+    const rest = [t.cx, t.cy];
+    let p = arc(t.from, rest, t.bend, uIn);
+    if (uOut > 0) {
+      const q = arc(rest, t.to, -t.bend, uOut);
+      p = [p[0] + q[0] - rest[0], p[1] + q[1] - rest[1]];
+    }
+    const spin = t.rot * (1 + 1.5 * (1 - uIn) + 1.5 * uOut);
+    sprite(g, t.kind, p[0], p[1], t.size, spin, t.fill, { lw: 3 * k, shadow: 4 * k, shadowColor: t.fill === C.blue ? C.slate : C.blue });
+  }
+}
+/** Uncovered pixels in the deal at the swap's three subframes. */
+function dealHoles(shapes = DEAL) {
+  const cut = dealCut();
+  const c = document.createElement("canvas");
+  c.width = W;
+  c.height = H;
+  const g = c.getContext("2d", { willReadFrequently: true });
+  return [cut.cover - 1 / SUB_FPS, cut.cover, cut.cover + 1 / SUB_FPS].map((T) => {
+    g.clearRect(0, 0, W, H);
+    drawDeal(g, T, shapes);
+    const d = g.getImageData(0, 0, W, H).data;
+    let holes = 0;
+    for (let i = 3; i < d.length; i += 4) if (d[i] < 255) holes++;
+    return { T: Math.round(T * 1e4) / 1e4, holes };
+  });
+}
+function fitDeal() {
+  const base = V ? 760 : 900;
+  for (let s = base; s < base * 2.6; s *= 1.03) {
+    const shapes = layoutDeal(s);
+    if (dealHoles(shapes).every((r) => r.holes === 0)) return shapes;
+  }
+  throw new Error("the heart-and-paw deal cannot cover the frame at the swap");
+}
+
+// ───────────────────────────── §7.2 / §7.4 / §7.5 drawn extras ─────────────────────────────
+/** The bubble iris's flat bubbles (sky, white, butter, 3 px keylines) that pop off the growing edge. */
+function drawBubbleBits(g, T) {
+  const c = CUTS.find((x) => x.kind === "bubbles");
+  if (!c || T < c.at || T > c.at + c.dur) return;
+  const u = (T - c.at) / c.dur;
+  const o = irisOrigin(c, T);
+  const fills = [C.sky, C.white, C.butter, C.sky, C.white, C.butter, C.sky];
+  for (let i = 0; i < 7; i++) {
+    const t0 = 0.04 + i * 0.07, t1 = t0 + 0.42;
+    const v = prog(u, t0, t1);
+    if (v <= 0 || v >= 1) continue;
+    const a = -Math.PI / 2 + (i - 3) * 0.55;
+    const dist = (90 + 260 * EASE_OUT(v)) * S0 * (1 + i * 0.08);
+    const r = (16 + (i % 3) * 9) * S0 * (v < 0.82 ? EASE_SPRING(prog(v, 0, 0.3)) : 1 - prog(v, 0.82, 1));
+    if (r <= 0.5) continue;
+    const x = o[0] + Math.cos(a) * dist, y = o[1] + Math.sin(a) * dist - 120 * S0 * v;
+    g.fillStyle = fills[i];
+    g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+    g.lineWidth = 3 * S0 * 0.8; g.strokeStyle = C.blue;
+    g.beginPath(); g.arc(x, y, Math.max(0.5, r - 1.2 * S0), 0, Math.PI * 2); g.stroke();
+  }
+}
+/** The fishbowl iris's gold fish arcing through, and three drops popping at the splash. */
+function drawBowlBits(g, T) {
+  const c = CUTS.find((x) => x.kind === "bowl");
+  if (!c || !FISH || T < c.at || T > c.at + c.dur + 0.2) return;
+  const u = (T - c.at) / c.dur;
+  const o = bowlOrigin(c, T);
+  const jump = prog(u, 0.12, 0.78);
+  if (jump > 0 && jump < 1) {
+    const span = 420 * S0, lift = 300 * S0;
+    const x = o[0] - span / 2 + span * jump, y = o[1] - Math.sin(Math.PI * jump) * lift;
+    const ang = lerp(-1.2, 1.25, jump);
+    const fw = 120 * S0, fh = fw * (FISH.height / FISH.width);
+    g.save();
+    g.translate(x, y);
+    g.rotate(ang);
+    g.drawImage(FISH, -fw / 2, -fh / 2, fw, fh);
+    g.restore();
+  }
+  const pop = prog(u, 0.74, 1.12);
+  if (pop > 0 && pop < 1) {
+    for (let i = 0; i < 3; i++) {
+      const a = -Math.PI / 2 + (i - 1) * 0.6;
+      const d = (30 + 70 * EASE_OUT(pop)) * S0;
+      const r = 9 * S0 * (1 - prog(pop, 0.55, 1));
+      if (r <= 0.5) continue;
+      const x = o[0] + 210 * S0 + Math.cos(a) * d, y = o[1] - 40 * S0 + Math.sin(a) * d;
+      g.fillStyle = C.sky;
+      g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+      g.lineWidth = 2.4 * S0; g.strokeStyle = C.blue;
+      g.beginPath(); g.arc(x, y, Math.max(0.5, r - 1.2 * S0), 0, Math.PI * 2); g.stroke();
+    }
+  }
+}
+/** The paw parade's prints: .paw-walk's alternating ±9 px step, carried across the frame. */
+const PARADE_N = 7;
+function paradeStep(c, i) {
+  return c.at + c.dur * (0.02 + i * 0.062);
+}
+function drawParade(g, T) {
+  const c = CUTS.find((x) => x.kind === "parade");
+  if (!c || T < c.at || T > c.at + c.dur + 0.3) return;
+  const size = 120 * S0;
+  for (let i = 0; i < PARADE_N; i++) {
+    const t0 = paradeStep(c, i);
+    const v = prog(T, t0, t0 + 0.12);
+    if (v <= 0) continue;
+    const gone = prog(T, c.at + c.dur * 0.82 + i * 0.03, c.at + c.dur * 0.82 + i * 0.03 + 0.16);
+    if (gone >= 1) continue;
+    const x = W * (0.08 + (i / (PARADE_N - 1)) * 0.84);
+    const y = H * 0.5 + (i % 2 ? 1 : -1) * 9 * S0 * (V ? 4 : 2.6);
+    const sc = EASE_SPRING(v) * (1 - gone);
+    if (sc <= 0.01) continue;
+    sprite(g, "paw", x, y, size * sc, Math.PI / 2 + (i % 2 ? 0.2 : -0.2), C.blue, { shadow: 0 });
+  }
+}
+
+function drawSide(canvas, segId, T, cam) {
+  const g = canvas.getContext("2d");
+  g.clearRect(0, 0, W, H);
+  if (!segId) return;
+  if (segId === "title") drawTitle(g, T);
+  if (segId === "E") drawEndCard(g, T, cam);
+  if (SEGMENTS[segId]?.shot) drawCursor(g, segId, T, cam);
+}
+/** The thumbnail's play glyph on the mascot: a cream disc, a 3 px blue ring, a dark-slate triangle. */
+let PLAY = false;
+function drawPlay(g, T) {
+  const r = anchorAt("E", "mascot", T);
+  if (!r) return;
+  const cam = CAM.E(T);
+  const [x, y] = toScreen(cam, r[0] + r[2] / 2, r[1] + r[3] * 0.36);
+  const R = (V ? 110 : 84) * (W / 1920) * (V ? 1.9 : 1);
+  g.fillStyle = C.blue;
+  g.beginPath(); g.arc(x + 5 * S0, y + 5 * S0, R, 0, Math.PI * 2); g.fill();
+  g.fillStyle = C.canvas;
+  g.beginPath(); g.arc(x, y, R, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = C.blue;
+  g.lineWidth = 3 * S0 * 1.4;
+  g.beginPath(); g.arc(x, y, R - 1.5 * S0 * 1.4, 0, Math.PI * 2); g.stroke();
+  g.fillStyle = C.slate;
+  const a = R * 0.44;
+  g.beginPath();
+  g.moveTo(x - a * 0.6, y - a);
+  g.lineTo(x + a * 1.05, y);
+  g.lineTo(x - a * 0.6, y + a);
+  g.closePath();
+  g.fill();
+}
+function drawTop(canvas, T) {
+  const g = canvas.getContext("2d");
+  g.clearRect(0, 0, W, H);
+  drawBubbleBits(g, T);
+  drawBowlBits(g, T);
+  drawParade(g, T);
+  drawDeal(g, T);
+  if (V) drawCaption(g, T);
+  if (PLAY) drawPlay(g, T);
+}
+
+// ───────────────────────────── WebGL ─────────────────────────────
+const canvas = document.getElementById("gl");
+canvas.width = W;
+canvas.height = H;
+canvas.style.width = W + "px";
+canvas.style.height = H + "px";
+const gl = canvas.getContext("webgl2", { antialias: false, premultipliedAlpha: false, preserveDrawingBuffer: true, alpha: false });
+if (!gl.getExtension("EXT_color_buffer_float")) throw new Error("EXT_color_buffer_float is required");
+
+const VERT = `#version 300 es
+in vec2 aPos; out vec2 vUv;
+void main() { vUv = aPos * 0.5 + 0.5; gl_Position = vec4(aPos, 0.0, 1.0); }`;
+
+const rgb = (h) => `vec3(${hex(h).map((v) => v.toFixed(6)).join(", ")})`;
+const SCENE_FRAG = `#version 300 es
+precision highp float;
+in vec2 vUv;
+out vec4 outColor;
+uniform vec2 uRes, uPage;
+uniform float uS0, uWeight;
+uniform sampler2D uA, uB, uOA, uOB, uTop;
+uniform vec3 uCamA, uCamB, uFieldA, uFieldB;
+uniform int uHasA, uHasB, uMode, uDiscN;
+uniform vec4 uP1, uP2, uP3;
+uniform vec4 uDisc[8];
+const vec3 GOLD = ${rgb(C.gold)};
+const vec3 BLUE = ${rgb(C.blue)};
+const vec3 CORAL = ${rgb(C.coral)};
+const vec3 SKY = ${rgb(C.sky)};
+
+vec3 shot(sampler2D tex, vec3 cam, vec2 px, int has, vec3 field) {
+  if (has == 0) return field;
+  vec2 css = (px - uRes * 0.5) / (cam.z * uS0) + cam.xy;
+  vec2 uv = css / uPage;
+  if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) return field;
+  return texture(tex, uv).rgb;
+}
+vec3 over(vec3 c, sampler2D ov, vec2 px) {
+  vec2 uv = px / uRes;
+  if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) return c;
+  vec4 o = texture(ov, uv);
+  return c * (1.0 - o.a) + o.rgb;
+}
+vec3 sideA(vec2 px) { return over(shot(uA, uCamA, px, uHasA, uFieldA), uOA, px); }
+vec3 sideB(vec2 px) { return over(shot(uB, uCamB, px, uHasB, uFieldB), uOB, px); }
+mat2 rot(float a) { float c = cos(a), s = sin(a); return mat2(c, s, -s, c); }
+/** 1 inside (d < 0), 0 outside, a one-pixel edge between: the shapes' own anti-aliasing. */
+float inside(float d) { return clamp(0.5 - d, 0.0, 1.0); }
+/** Distance to an ellipse (radii r) from its centre-relative point p (a first-order estimate, exact on the edge). */
+float sdEllipse(vec2 p, vec2 r) {
+  vec2 q = p / r;
+  float k0 = length(q);
+  float k1 = length(p / (r * r));
+  return k0 * (k0 - 1.0) / max(k1, 1e-6);
+}
+/** The site's paw mask (index.css §0): a pad and four toes, in units of --paw. */
+float sdPaw(vec2 p, vec2 c, float s) {
+  vec2 q = p - c;
+  float d = sdEllipse(q, vec2(0.3, 0.25) * s);
+  d = min(d, sdEllipse(q - vec2(-0.13, -0.44) * s, vec2(0.095, 0.125) * s));
+  d = min(d, sdEllipse(q - vec2(0.13, -0.44) * s, vec2(0.095, 0.125) * s));
+  d = min(d, sdEllipse(q - vec2(-0.34, -0.27) * s, vec2(0.085, 0.115) * s));
+  d = min(d, sdEllipse(q - vec2(0.34, -0.27) * s, vec2(0.085, 0.115) * s));
+  return d;
+}
+float sdBubbles(vec2 p) {
+  float d = 1e9;
+  for (int i = 0; i < 8; i++) {
+    if (i >= uDiscN) break;
+    d = min(d, length(p - uDisc[i].xy) - uDisc[i].z);
+  }
+  return d;
+}
+/** The footer fishbowl: a circle cut flat at the top (its opening) and the bottom. */
+float sdBowl(vec2 p, vec2 c, float s) {
+  vec2 q = (p - c) / s;
+  float d = max(length(q) - 1.0, max(-0.62 - q.y, q.y - 0.8));
+  return d * s;
+}
+
+void main() {
+  vec2 px = vec2(vUv.x, 1.0 - vUv.y) * uRes;
+  vec3 col;
+  if (uMode == 0) {
+    col = sideA(px);
+  } else if (uMode == 1) {
+    // §7.1 the paw wipe: uP1 = (cx, cy, --paw, rim) uP2 = (shadow offset)
+    float d = sdPaw(px, uP1.xy, uP1.z);
+    float ds = sdPaw(px - vec2(uP2.x), uP1.xy, uP1.z);
+    col = sideA(px);
+    col = mix(col, CORAL, inside(ds));
+    col = mix(col, BLUE, inside(d));
+    col = mix(col, sideB(px), inside(d + uP1.w));
+  } else if (uMode == 2) {
+    // §7.2 the bubble iris: discs in uDisc; uP1 = (ox, oy, keyline, ring) uP2 = (turnB, scaleB, scaleA, shadow)
+    vec2 o = uP1.xy;
+    float d = sdBubbles(px);
+    float ds = sdBubbles(px - vec2(uP2.w)) - uP1.w;
+    col = sideA(o + (px - o) / uP2.z);
+    col = mix(col, CORAL, inside(ds));
+    col = mix(col, GOLD, inside(d - uP1.w));
+    col = mix(col, BLUE, inside(d));
+    col = mix(col, sideB(o + rot(-uP2.x) * (px - o) / uP2.y), inside(d + uP1.z));
+  } else if (uMode == 3) {
+    // §7.3 the deal: the scene swaps under full cover (the shapes are on uTop)
+    col = uP1.x < 0.5 ? sideA(px) : sideB(px);
+  } else if (uMode == 4) {
+    // §7.4 the fishbowl iris: uP1 = (ox, oy, s, rim) uP2 = (turnB, scaleB, scaleA, water)
+    vec2 o = uP1.xy;
+    float d = sdBowl(px, o, uP1.z);
+    col = sideA(o + (px - o) / uP2.z);
+    col = mix(col, BLUE, inside(d));
+    vec3 b = sideB(o + rot(-uP2.x) * (px - o) / uP2.y);
+    float wl = abs((px.y - o.y) / uP1.z + 0.3) * uP1.z;
+    b = mix(b, SKY, inside(wl - uP2.w) * step(0.0, uP2.w - 0.01));
+    col = mix(col, b, inside(d + uP1.w));
+  } else {
+    // §7.5 the paw parade: uP1 = (push, scaleA, seam)
+    float seam = uP1.z;
+    if (px.x < seam) {
+      vec2 q = px + vec2(uP1.x * uRes.x, 0.0);
+      vec2 c = vec2(uRes.x * 0.5, uRes.y * 0.5);
+      col = sideA(c + (q - c) / uP1.y);
+    } else {
+      col = sideB(px - vec2(seam, 0.0));
+    }
+    col = mix(col, BLUE, step(abs(px.x - seam - 1.5 * uS0), 1.5 * uS0) * step(0.001, uP1.x) * step(uP1.x, 0.999));
+  }
+  col = over(col, uTop, px);
+  outColor = vec4(col * uWeight, 1.0);
+}`;
+
+const FINAL_FRAG = `#version 300 es
+precision highp float;
+in vec2 vUv; out vec4 outColor;
+uniform sampler2D uAcc;
+void main() { outColor = vec4(texture(uAcc, vUv).rgb, 1.0); }`;
+
+function compile(src, type) {
+  const s = gl.createShader(type);
+  gl.shaderSource(s, src);
+  gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+  return s;
+}
+function program(frag) {
+  const p = gl.createProgram();
+  gl.attachShader(p, compile(VERT, gl.VERTEX_SHADER));
+  gl.attachShader(p, compile(frag, gl.FRAGMENT_SHADER));
+  gl.bindAttribLocation(p, 0, "aPos");
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  const u = {};
+  const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+  for (let i = 0; i < n; i++) {
+    const name = gl.getActiveUniform(p, i).name.replace(/\[0\]$/, "");
+    u[name] = gl.getUniformLocation(p, name);
+  }
+  return { p, u };
+}
+const progScene = program(SCENE_FRAG), progFinal = program(FINAL_FRAG);
+const quad = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+gl.enableVertexAttribArray(0);
+gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+/** GL sampling parameters by number: 0x2801 minification, 0x2800 magnification. */
+const TEX_MIN = 0x2801, TEX_MAG = 0x2800;
+function texture({ mip = false } = {}) {
+  const t = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texParameteri(gl.TEXTURE_2D, TEX_MIN, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, TEX_MAG, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  return t;
+}
+const accTex = texture();
+gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, W, H, 0, gl.RGBA, gl.HALF_FLOAT, null);
+const accFb = gl.createFramebuffer();
+gl.bindFramebuffer(gl.FRAMEBUFFER, accFb);
+gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, accTex, 0);
+const shotTex = [texture({ mip: true }), texture({ mip: true })];
+const ovTex = [texture(), texture(), texture()];
+function upload(tex, source, mip) {
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !mip);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, source);
+  if (mip) gl.generateMipmap(gl.TEXTURE_2D);
+}
+function bindTex(unit, tex) {
+  gl.activeTexture(gl.TEXTURE0 + unit);
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+}
+
+// ───────────────────────────── frame assembly ─────────────────────────────
+/** What is on screen at reel time T: one segment, or two with a transition between them. */
+function sceneAt(T) {
+  let current = "title";
+  for (const c of CUTS) {
+    if (c.kind === "deal") {
+      if (T < c.at) break;
+      if (T < c.cover) return { a: c.a, b: c.b, cut: c, u: (T - c.at) / c.dur };
+      current = c.b;
+      continue;
+    }
+    if (T < c.at) break;
+    if (T < c.at + c.dur) return { a: c.a, b: c.b, cut: c, u: (T - c.at) / c.dur };
+    current = c.b;
+  }
+  return { a: current, b: null, cut: null, u: 0 };
+}
+
+const bitmapCache = new Map();
+async function loadBitmap(segId, T) {
+  const seg = SEGMENTS[segId];
+  if (!seg || !seg.shot) return null;
+  const i = shotIndex(seg, T);
+  const key = `${seg.shot}/${i}`;
+  if (bitmapCache.has(key)) return bitmapCache.get(key);
+  const res = await fetch(`out/shots/${ASPECT}/${seg.shot}/${String(i).padStart(5, "0")}.jpg`);
+  if (!res.ok) throw new Error(`missing frame ${ASPECT} ${seg.shot}/${i}`);
+  const bmp = await createImageBitmap(await res.blob(), { colorSpaceConversion: "none", premultiplyAlpha: "none" });
+  bitmapCache.set(key, bmp);
+  if (bitmapCache.size > 8) {
+    const [old] = bitmapCache.keys();
+    bitmapCache.get(old).close();
+    bitmapCache.delete(old);
+  }
+  return bmp;
+}
+
+/** The flat colour a side shows outside its footage (or instead of it). */
+const FIELD = { title: C.gold, gold: C.gold, H: C.gold, E: C.gold, P: C.canvas, SAT: C.canvas, S: C.canvas, AB: C.canvas, T: C.canvas, C: C.canvas, C2: C.canvas, F: C.slate };
+const fieldRgb = (id) => hex(FIELD[id] ?? C.gold);
+
+function irisOrigin(c, T) {
+  const [segId, name] = c.origin;
+  const r = anchorAt(segId, name, Math.min(T, c.at));
+  const cam = CAM[segId](T);
+  return r ? toScreen(cam, r[0] + r[2] / 2, r[1] + r[3] / 2) : [W / 2, H / 2];
+}
+function bowlOrigin(c, T) {
+  return V ? [W * 0.5, H * 0.62] : [W * 0.5, H * 0.64];
+}
+const reachFrom = (o) => Math.max(Math.hypot(o[0], o[1]), Math.hypot(W - o[0], o[1]), Math.hypot(o[0], H - o[1]), Math.hypot(W - o[0], H - o[1]));
+
+/** The transition's shader parameters at camera-sample time Tc. */
+function transition(scene, Tc) {
+  const c = scene.cut;
+  const none = { mode: 0, p1: [0, 0, 0, 0], p2: [0, 0, 0, 0], p3: [0, 0, 0, 0], discs: [] };
+  if (!c) return none;
+  const u = clamp((Tc - c.at) / c.dur);
+  if (c.kind === "paw") {
+    const s = pawSize(u, VMAX);
+    const drift = c.dir * W * 0.05 * (1 - EASE_OUT(clamp(u / 0.52)));
+    return { ...none, mode: 1, p1: [W * PAW_CENTRE[0] - drift, H * PAW_CENTRE[1], s, 3 * S0], p2: [6 * S0, 0, 0, 0] };
+  }
+  if (c.kind === "bubbles") {
+    const o = irisOrigin(c, Tc);
+    const reach = reachFrom(o) + 30 * S0;
+    const cv = cover(u);
+    const discs = [[0, 0, lerp(26 * S0, reach, cv)]];
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2 + 0.4;
+      const pop = EASE_SPRING(prog(u, 0.02 + i * 0.045, 0.3 + i * 0.045));
+      const r = (46 + (i % 3) * 18) * S0 * pop + cv * reach * 0.4;
+      const dist = (70 + (i % 2) * 40) * S0 * (0.6 + 0.4 * pop);
+      discs.push([Math.cos(a) * dist, Math.sin(a) * dist, r]);
+    }
+    const turn = ((-12 * Math.PI) / 180) * (1 - cv);
+    return { ...none, mode: 2, p1: [o[0], o[1], 3 * S0, 6 * S0], p2: [turn, 1.1 - 0.1 * cv, 1 + 0.05 * cv, 6 * S0], discs: discs.map(([x, y, r]) => [o[0] + x, o[1] + y, r, 0]) };
+  }
+  if (c.kind === "deal") return { ...none, mode: 3, p1: [Tc >= c.cover ? 1 : 0, 0, 0, 0] };
+  if (c.kind === "bowl") {
+    const o = bowlOrigin(c, Tc);
+    const cv = cover(u);
+    const s = lerp(30 * S0, reachFrom(o) * 1.25 + 40 * S0, cv);
+    const turn = ((-12 * Math.PI) / 180) * (1 - cv);
+    return { ...none, mode: 4, p1: [o[0], o[1], s, 3 * S0], p2: [turn, 1.1 - 0.1 * cv, 1 + 0.05 * cv, cv < 0.6 ? 4 * S0 : 0] };
+  }
+  // parade: the prints walk first, then the push rushes at ~52 %
+  const push = EASE_OUT(prog(u, 0.42, 1));
+  return { ...none, mode: 5, p1: [push, 1 - 0.06 * push, W * (1 - push), 0] };
+}
+
+/** Frames inside a drawn transition or a filmed paw view transition use one sharp subframe, so the rim stays hard. */
+function narrowShutter(T) {
+  for (const c of CUTS) if (c.kind !== "deal" && T >= c.at - 0.02 && T <= c.at + c.dur + 0.02) return true;
+  for (const w of APP_PAWS) if (T >= w.at - 0.02 && T <= w.at + w.dur + 0.02) return true;
+  return false;
+}
+
+async function renderSubframe(T, weight, camSpread) {
+  const scene = sceneAt(T);
+  const [ba, bb] = await Promise.all([loadBitmap(scene.a, T), scene.b ? loadBitmap(scene.b, T) : null]);
+  if (ba) upload(shotTex[0], ba, true);
+  if (bb) upload(shotTex[1], bb, true);
+  drawSide(overlay[0], scene.a, T, CAM[scene.a](T));
+  drawSide(overlay[1], scene.b, T, scene.b ? CAM[scene.b](T) : [PAGE.w / 2, PAGE.h / 2, 1]);
+  const [d0, d1] = dealWindow();
+  const dealLive = T >= d0 - 0.05 && T <= d1 + 0.05;
+  drawTop(overlay[2], T);
+  for (let k = 0; k < 3; k++) upload(ovTex[k], overlay[k], false);
+
+  const u = progScene.u;
+  gl.useProgram(progScene.p);
+  bindTex(0, shotTex[0]);
+  bindTex(1, shotTex[1]);
+  bindTex(2, ovTex[0]);
+  bindTex(3, ovTex[1]);
+  bindTex(4, ovTex[2]);
+  gl.uniform1i(u.uA, 0);
+  gl.uniform1i(u.uB, 1);
+  gl.uniform1i(u.uOA, 2);
+  gl.uniform1i(u.uOB, 3);
+  gl.uniform1i(u.uTop, 4);
+  gl.uniform2f(u.uRes, W, H);
+  gl.uniform2f(u.uPage, PAGE.w, PAGE.h);
+  gl.uniform1f(u.uS0, S0);
+  gl.uniform1i(u.uHasA, ba ? 1 : 0);
+  gl.uniform1i(u.uHasB, bb ? 1 : 0);
+  gl.uniform3f(u.uFieldA, ...fieldRgb(scene.a));
+  gl.uniform3f(u.uFieldB, ...fieldRgb(scene.b));
+  gl.uniform1f(u.uWeight, weight / CAM_SAMPLES);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE);
+  for (let k = 0; k < CAM_SAMPLES; k++) {
+    const Tc = T + ((k + 0.5) / CAM_SAMPLES - 0.5) * camSpread;
+    gl.uniform3f(u.uCamA, ...CAM[scene.a](Tc));
+    gl.uniform3f(u.uCamB, ...(scene.b ? CAM[scene.b](Tc) : [PAGE.w / 2, PAGE.h / 2, 1]));
+    if (dealLive && camSpread > 0) {
+      drawTop(overlay[2], Tc);
+      upload(ovTex[2], overlay[2], false);
+      gl.useProgram(progScene.p);
+      bindTex(4, ovTex[2]);
+    }
+    const tr = transition(scene, Tc);
+    gl.uniform1i(u.uMode, tr.mode);
+    gl.uniform4f(u.uP1, ...tr.p1);
+    gl.uniform4f(u.uP2, ...tr.p2);
+    gl.uniform4f(u.uP3, ...tr.p3);
+    gl.uniform1i(u.uDiscN, tr.discs.length);
+    if (tr.discs.length) {
+      const flat = new Float32Array(32);
+      tr.discs.forEach((d, i) => flat.set(d, i * 4));
+      gl.uniform4fv(u.uDisc, flat);
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, accFb);
+    gl.viewport(0, 0, W, H);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  gl.disable(gl.BLEND);
+}
+
+/** Draws output frame k (motion blur: three subframes, four camera samples each; one sharp subframe in transitions). */
+async function renderFrame(k, opts) {
+  PLAY = !!opts?.play;
+  const t = k / FPS;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, accFb);
+  gl.viewport(0, 0, W, H);
+  gl.clearColor(0, 0, 0, 1);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  if (narrowShutter(t)) {
+    await renderSubframe(t, 1, 0);
+  } else {
+    for (let s = 0; s < SUB; s++) await renderSubframe(Math.max(0, t + (s - (SUB - 1) / 2) / SUB_FPS), 1 / SUB, 1 / SUB_FPS);
+  }
+  gl.useProgram(progFinal.p);
+  bindTex(0, accTex);
+  gl.uniform1i(progFinal.u.uAcc, 0);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.viewport(0, 0, W, H);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.finish();
+  return k;
+}
+
+/**
+ * House-rules audit of the drawn layers at reel time T (brief §11.7): every opaque pixel the overlays
+ * paint must be a token colour or an exact blend of two or three tokens (anti-aliased edges, where
+ * shapes meet). The title's photograph and the critter images are the site's own pictures, set aside.
+ */
+function overlayAudit(T) {
+  const scene = sceneAt(T);
+  drawSide(overlay[0], scene.a, T, CAM[scene.a](T));
+  drawSide(overlay[1], scene.b, T, scene.b ? CAM[scene.b](T) : [PAGE.w / 2, PAGE.h / 2, 1]);
+  drawTop(overlay[2], T);
+  const tokens = [...new Set([...Object.values(C), ...Object.values(CRIT)])].map((h) => hex(h).map((v) => v * 255));
+  const near = (p, q) => Math.max(Math.abs(p[0] - q[0]), Math.abs(p[1] - q[1]), Math.abs(p[2] - q[2]));
+  const onSegment = (p, a, b) => {
+    const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+    const len = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
+    const t = len ? Math.max(0, Math.min(1, ((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1] + (p[2] - a[2]) * d[2]) / len)) : 0;
+    return near(p, [a[0] + d[0] * t, a[1] + d[1] * t, a[2] + d[2] * t]);
+  };
+  const inTriangle = (p, a, b, c) => {
+    const sub = (u, v) => [u[0] - v[0], u[1] - v[1], u[2] - v[2]];
+    const dot = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+    const v0 = sub(b, a), v1 = sub(c, a), v2 = sub(p, a);
+    const d00 = dot(v0, v0), d01 = dot(v0, v1), d11 = dot(v1, v1), d20 = dot(v2, v0), d21 = dot(v2, v1);
+    const den = d00 * d11 - d01 * d01;
+    if (!den) return Infinity;
+    const v = (d11 * d20 - d01 * d21) / den, w = (d00 * d21 - d01 * d20) / den, u = 1 - v - w;
+    if (u < -0.01 || v < -0.01 || w < -0.01) return Math.min(onSegment(p, a, b), onSegment(p, b, c), onSegment(p, a, c));
+    return near(p, [a[0] * u + b[0] * v + c[0] * w, a[1] * u + b[1] * v + c[1] * w, a[2] * u + b[2] * v + c[2] * w]);
+  };
+  // the pictures: the title photo's paw window and the critter images, by their drawn regions
+  const pictures = document.createElement("canvas");
+  pictures.width = W;
+  pictures.height = H;
+  const pg = pictures.getContext("2d", { willReadFrequently: true });
+  if (scene.a === "title" || scene.b === "title") {
+    const z = lerp(1, 1.03, easeInOut(prog(T, 0, 2.4)));
+    pg.save();
+    pg.translate(W / 2, H / 2); pg.scale(z, z); pg.translate(-W / 2, -H / 2);
+    if (PHOTO_REGION) { pg.fillStyle = "#000"; pg.fill(PHOTO_REGION.path); }
+    pg.restore();
+    pg.fillStyle = "#000";
+    for (const r of TITLE_PICTURES) pg.fillRect(...r);
+  }
+  for (const r of BOWL_PICTURES) pg.fillRect(...r);
+  const pic = pg.getImageData(0, 0, W, H).data;
+  const out = { T, token: 0, blend: 0, picture: 0, fringe: 0, other: 0, samples: [] };
+  for (const cv of overlay) {
+    const d = cv.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, W, H).data;
+    for (let i = 0; i < d.length; i += 4) {
+      const a = d[i + 3];
+      if (!a) continue;
+      if (pic[i + 3] > 0) { out.picture++; continue; }
+      if (a < 40) { out.fringe++; continue; }
+      const p = [d[i], d[i + 1], d[i + 2]];
+      const tol = 3 + (255 - a) / 24;
+      if (tokens.some((q) => near(p, q) <= tol)) { out.token++; continue; }
+      let blended = false;
+      for (let x = 0; x < tokens.length && !blended; x++) for (let y = x + 1; y < tokens.length && !blended; y++) if (onSegment(p, tokens[x], tokens[y]) <= tol) blended = true;
+      for (let x = 0; x < tokens.length && !blended; x++)
+        for (let y = x + 1; y < tokens.length && !blended; y++)
+          for (let z = y + 1; z < tokens.length && !blended; z++) if (inTriangle(p, tokens[x], tokens[y], tokens[z]) <= tol) blended = true;
+      if (blended) out.blend++;
+      else {
+        out.other++;
+        if (out.samples.length < 5) out.samples.push([(i / 4) % W, Math.floor(i / 4 / W), ...p.map(Math.round), a]);
+      }
+    }
+  }
+  return out;
+}
+const TITLE_PICTURES = []; // [x, y, w, h] of the pup (filled in by the audit hook below)
+const BOWL_PICTURES = [];
+
+// ───────────────────────────── the site's critters, as pictures ─────────────────────────────
+/** The site's critter CSS (index.css §7), resolved to the token hexes, for an SVG drawn as an image. */
+const CRITTER_STYLE = `
+  :where(path, ellipse, circle, rect, polygon) { fill: none; stroke: ${C.slate}; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+  .ns { stroke: none; }
+  .f-white { fill: ${C.white}; } .f-ink { fill: ${C.slate}; } .f-terra { fill: ${C.terra}; } .f-choc { fill: ${CRIT.choc}; }
+  .f-butter { fill: ${C.butter}; } .f-gold { fill: ${C.gold}; } .f-coral { fill: ${C.coral}; } .f-sky { fill: ${C.sky}; } .f-pink { fill: ${CRIT.pink}; }
+  .blush { fill: ${C.coral}; stroke: none; opacity: 0.32; }
+  .stripes { stroke: ${C.terra}; } .whiskers { stroke-width: 2; } .scales { stroke-width: 2; opacity: 0.45; } .bubble { stroke-width: 2.5; }
+`;
+async function critterImage(svgEl, { blink = false, only = null } = {}) {
+  const svg = svgEl.cloneNode(true);
+  svg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+  if (only) {
+    for (const child of [...svg.children]) if (!child.matches(only)) child.remove();
+    // crop the viewBox to the part kept (measured with the critter stroke width as margin)
+    const probe = document.importNode(svg, true);
+    probe.style.position = "absolute";
+    probe.style.left = "-9999px";
+    document.body.appendChild(probe);
+    const b = probe.querySelector(only).getBBox();
+    probe.remove();
+    svg.setAttribute("viewBox", `${b.x - 3} ${b.y - 3} ${b.width + 6} ${b.height + 6}`);
+  }
+  if (blink) {
+    for (const e of svg.querySelectorAll(".eye ellipse")) {
+      const cx = Number(e.getAttribute("cx")), cy = Number(e.getAttribute("cy"));
+      e.closest(".eye").setAttribute("transform", `translate(0 ${cy}) scale(1 0.1) translate(0 ${-cy})`);
+    }
+  }
+  const style = document.createElementNS("http://www.w3.org/2000/svg", "style");
+  style.textContent = CRITTER_STYLE;
+  svg.insertBefore(style, svg.firstChild);
+  const vb = svg.getAttribute("viewBox").split(/\s+/).map(Number);
+  svg.setAttribute("width", String(vb[2] * 8));
+  svg.setAttribute("height", String(vb[3] * 8));
+  const text = new XMLSerializer().serializeToString(svg);
+  const img = new Image();
+  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(text);
+  await img.decode();
+  return createImageBitmap(img);
+}
+
+// ───────────────────────────── boot ─────────────────────────────
+async function boot() {
+  const problems = TL.validateTimeline(ASPECT);
+  if (problems.length) throw new Error(problems.join("; "));
+  for (const id of SHOT_IDS) {
+    const res = await fetch(`out/shots/${ASPECT}/${id}/meta.json`);
+    if (!res.ok) throw new Error(`no footage for shot ${id} (${ASPECT}): run capture.mjs`);
+    META[id] = await res.json();
+  }
+  buildCameras();
+  await Promise.all([document.fonts.load(`400 40px ${DISPLAY}`), document.fonts.load(`700 40px ${HEAD}`), document.fonts.load(`600 40px ${BODY}`), document.fonts.load(`400 40px ${BODY}`)]);
+  const fonts = { titan: document.fonts.check(`400 40px ${DISPLAY}`), fredoka: document.fonts.check(`700 40px ${HEAD}`), inter: document.fonts.check(`600 40px ${BODY}`) };
+  if (!fonts.titan || !fonts.fredoka || !fonts.inter) throw new Error(`the site's fonts did not load (${JSON.stringify(fonts)}): refusing to render with a fallback face`);
+  const photo = await fetch("site/images/pets/golden-retriever.jpg");
+  if (!photo.ok) throw new Error("no Golden Retriever photo");
+  PHOTO = await createImageBitmap(await photo.blob());
+  const html = await (await fetch("site/index.html")).text();
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  const pupSvg = doc.querySelector(".peek--divider.peek--pup svg.critter");
+  const bowlSvg = doc.querySelector(".footer-stage .fish-bowl");
+  if (!pupSvg || !bowlSvg) throw new Error("the site's critters were not found in index.html");
+  PUP = await critterImage(pupSvg);
+  PUP_BLINK = await critterImage(pupSvg, { blink: true });
+  const jumper = bowlSvg.cloneNode(true);
+  FISH = await critterImage(jumper, { only: ".jumper" });
+  DEAL = fitDeal();
+  window.renderFrame = renderFrame;
+  window.renderAudio = () => import("./lib/score.js").then((m) => m.renderScore());
+  window.dealHoles = dealHoles;
+  /** The type drawn at reel time T (boxes in output px), for the 9:16 safe-zone check. */
+  window.typeBoxes = (T) => {
+    TYPE_BOXES = [];
+    const scene = sceneAt(T);
+    drawSide(overlay[0], scene.a, T, CAM[scene.a](T));
+    drawSide(overlay[1], scene.b, T, scene.b ? CAM[scene.b](T) : [PAGE.w / 2, PAGE.h / 2, 1]);
+    drawTop(overlay[2], T);
+    return TYPE_BOXES;
+  };
+  /** Every filmed press, projected through its segment's camera to output px at the press. */
+  window.pressPoints = () => {
+    const out = [];
+    for (const [segId, seg] of Object.entries(SEGMENTS)) {
+      const meta = seg.shot && META[seg.shot];
+      if (!meta) continue;
+      for (const p of meta.presses) {
+        const T = seg.from + p.down;
+        if (T < seg.from || T > seg.to) continue;
+        const [x, y] = toScreen(CAM[segId](T), p.x, p.y);
+        out.push({ seg: segId, T: Math.round(T * 1000) / 1000, x: Math.round(x), y: Math.round(y) });
+      }
+    }
+    return out;
+  };
+  window.overlayAudit = overlayAudit;
+  window.FRAMES = Math.round(DURATION * FPS);
+  window.REEL = { W, H, FPS, ASPECT, fonts, deal: { shapes: DEAL.length, size: Math.round(DEAL[0].size), window: dealWindow() } };
+  window.__ready = true;
+}
+boot().catch((e) => {
+  window.__error = String(e.stack || e);
+  console.error(e);
+});
+</script>
+</body>
+</html>
