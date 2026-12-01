@@ -73,7 +73,7 @@ export function run(cmd, args) {
  * Installs the shot's network layer: fonts from assets/, the map as a flat tile, the site itself
  * from :8765, and nothing else. Returns the request log and the list of failures.
  */
-async function installData(context) {
+export async function installData(context) {
   const fonts = fontCache();
   const log = [];
   const failures = [];
